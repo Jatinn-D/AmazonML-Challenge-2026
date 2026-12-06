@@ -1,0 +1,114 @@
+==========================================================================================
+0. SETUP    [0s elapsed | RAM in use 0.3 GB]
+==========================================================================================
+lightgbm 4.6.0 | polars 1.35.2 | CPUs 4
+train blocks: 12   test blocks: 11   | train businesses 1,809,063   test businesses 1,732,544
+settings: {'TRAIN_SLIPS_PER_HALF': 200000, 'N_KEEP': 20, 'ROUNDS': 150, 'LR': 0.12, 'LEAVES': 31, 'SUB': 3, 'MIN_P': 0.001}
+
+==========================================================================================
+1. BUSINESS POPULARITY (how often each business is a slip's top result)    [1s elapsed | RAM in use 0.6 GB]
+==========================================================================================
+┌───────────┬──────────┬───────────┬──────────┐
+│ top1_mean ┆ top1_max ┆ top5_mean ┆ top5_max │
+╞═══════════╪══════════╪═══════════╪══════════╡
+│ 5.705     ┆ 2180     ┆ 28.523    ┆ 12595    │
+└───────────┴──────────┴───────────┴──────────┘
+
+==========================================================================================
+2. TRAINING ROWS FOR THE TWO STAGE-A MODELS    [25s elapsed | RAM in use 2.3 GB]
+==========================================================================================
+eligible training slips: 9,069,708; sampled per half: 200,000 / 200,000
+half 0: 12,850,690 rows, positives 110,014
+half 1: 12,865,524 rows, positives 110,206
+
+==========================================================================================
+3. TRAINING THE TWO STAGE-A MODELS (LightGBM)    [65s elapsed | RAM in use 6.6 GB]
+==========================================================================================
+model trained on half 0: 68s
+model trained on half 1: 65s
+Which clues the stage-A model relies on most (gain):
+┌──────────────┬─────────────────┐
+│ feature      ┆ importance_gain │
+╞══════════════╪═════════════════╡
+│ j_best       ┆ 5.3115045e7     │
+│ n_cands      ┆ 3.0225008e7     │
+│ j_score      ┆ 2.2452432e7     │
+│ a_best       ┆ 9.355792e6      │
+│ a_score      ┆ 3.509954e6      │
+│ j_ratio      ┆ 2.497636e6      │
+│ j_second_gap ┆ 2.267283e6      │
+│ pop_top1     ┆ 2.042435e6      │
+│ pop_top5     ┆ 1.237565e6      │
+│ a_gap        ┆ 947695.0        │
+│ j_gap        ┆ 417569.0        │
+│ q_src_s2     ┆ 406338.0        │
+│ j_rank       ┆ 380545.0        │
+│ n_rank       ┆ 152727.0        │
+│ a_rank       ┆ 126254.0        │
+│ q_nonlatin   ┆ 25263.0         │
+│ j_close      ┆ 22013.0         │
+│ n_score      ┆ 5934.0          │
+│ n_gap        ┆ 4815.0          │
+│ n_best       ┆ 3370.0          │
+│ in_a         ┆ 42.0            │
+│ in_j         ┆ 0.0             │
+│ in_n         ┆ 0.0             │
+│ q_addr_empty ┆ 0.0             │
+│ s_addr_empty ┆ 0.0             │
+└──────────────┴─────────────────┘
+
+==========================================================================================
+4. SCORING ALL SLIPS AND KEEPING THE TOP 20 PER SLIP    [199s elapsed | RAM in use 8.5 GB]
+==========================================================================================
+train train_India_000: 1,000,000 slips -> kept 5,346,197 rows in 133s | elapsed 2 min | RAM 15.3 GB
+train train_India_001: 1,000,000 slips -> kept 5,342,861 rows in 142s | elapsed 5 min | RAM 15.4 GB
+train train_India_002: 1,000,000 slips -> kept 5,506,399 rows in 138s | elapsed 7 min | RAM 15.4 GB
+train train_India_003: 1,000,000 slips -> kept 5,506,948 rows in 141s | elapsed 9 min | RAM 14.1 GB
+train train_India_004: 133,346 slips -> kept 734,989 rows in 17s | elapsed 10 min | RAM 14.2 GB
+train train_US_000: 1,000,000 slips -> kept 5,306,504 rows in 132s | elapsed 12 min | RAM 14.7 GB
+train train_US_001: 1,000,000 slips -> kept 5,304,172 rows in 134s | elapsed 14 min | RAM 14.8 GB
+train train_US_002: 1,000,000 slips -> kept 5,306,079 rows in 150s | elapsed 16 min | RAM 15.3 GB
+train train_US_003: 1,000,000 slips -> kept 5,312,043 rows in 194s | elapsed 20 min | RAM 12.9 GB
+train train_US_004: 1,000,000 slips -> kept 5,309,742 rows in 141s | elapsed 22 min | RAM 13.1 GB
+train train_US_005: 1,000,000 slips -> kept 5,309,773 rows in 138s | elapsed 24 min | RAM 13.2 GB
+train train_US_006: 186,873 slips -> kept 992,680 rows in 23s | elapsed 25 min | RAM 13.2 GB
+test test_France_000: 1,000,000 slips -> kept 6,031,750 rows in 191s | elapsed 28 min | RAM 13.3 GB
+test test_France_001: 434,993 slips -> kept 2,753,773 rows in 87s | elapsed 29 min | RAM 9.8 GB
+test test_India_000: 1,000,000 slips -> kept 5,213,323 rows in 223s | elapsed 33 min | RAM 12.5 GB
+test test_India_001: 1,000,000 slips -> kept 5,214,236 rows in 227s | elapsed 37 min | RAM 12.7 GB
+test test_India_002: 1,000,000 slips -> kept 5,290,601 rows in 241s | elapsed 41 min | RAM 12.2 GB
+test test_India_003: 1,000,000 slips -> kept 5,328,128 rows in 230s | elapsed 45 min | RAM 12.5 GB
+test test_India_004: 717,565 slips -> kept 3,823,544 rows in 167s | elapsed 48 min | RAM 12.5 GB
+test test_US_000: 1,000,000 slips -> kept 5,153,329 rows in 231s | elapsed 51 min | RAM 12.2 GB
+test test_US_001: 1,000,000 slips -> kept 5,152,593 rows in 217s | elapsed 55 min | RAM 12.5 GB
+test test_US_002: 1,000,000 slips -> kept 5,156,559 rows in 210s | elapsed 59 min | RAM 12.6 GB
+test test_US_003: 817,031 slips -> kept 4,208,239 rows in 184s | elapsed 62 min | RAM 11.9 GB
+
+==========================================================================================
+5. HOW OFTEN IS THE TRUE OWNER STILL IN THE LIST?    [3,894s elapsed | RAM in use 11.9 GB]
+==========================================================================================
+┌────────────────┬─────────┬──────────┬──────────┬──────────┬───────────┬───────────┬────────────────┬─────────────────┬────────────────────┬─────────────────┐
+│ slips_owned_by ┆ slips   ┆ stageA@1 ┆ stageA@3 ┆ stageA@5 ┆ stageA@10 ┆ stageA@20 ┆ joint_search@1 ┆ joint_search@10 ┆ kept_after_pruning ┆ in_04_shortlist │
+╞════════════════╪═════════╪══════════╪══════════╪══════════╪═══════════╪═══════════╪════════════════╪═════════════════╪════════════════════╪═════════════════╡
+│ train          ┆ 5012193 ┆ 96.735   ┆ 97.783   ┆ 98.077   ┆ 98.386    ┆ 98.683    ┆ 97.156         ┆ 98.794          ┆ 98.497             ┆ 99.692          │
+│ val            ┆ 626503  ┆ 96.701   ┆ 97.736   ┆ 98.044   ┆ 98.348    ┆ 98.653    ┆ 97.132         ┆ 98.773          ┆ 98.47              ┆ 99.685          │
+│ lock           ┆ 624008  ┆ 96.735   ┆ 97.778   ┆ 98.085   ┆ 98.397    ┆ 98.692    ┆ 97.156         ┆ 98.801          ┆ 98.501             ┆ 99.693          │
+└────────────────┴─────────┴──────────┴──────────┴──────────┴───────────┴───────────┴────────────────┴─────────────────┴────────────────────┴─────────────────┘
+(stageA@10 / @20 is what the detailed model will see. Compare with joint_search@10: the plain search order.)
+
+Best possible F0.5 if a perfect model picks from the KEPT owners (top 20, pruned):
+┌───────┬─────────┬────────────┬────────────────────┐
+│ fold  ┆ country ┆ businesses ┆ perfect_model_F0_5 │
+╞═══════╪═════════╪════════════╪════════════════════╡
+│ lock  ┆ India   ┆ 71814      ┆ 0.99307            │
+│ lock  ┆ US      ┆ 108498     ┆ 0.99594            │
+│ train ┆ India   ┆ 580325     ┆ 0.99293            │
+│ train ┆ US      ┆ 867825     ┆ 0.99598            │
+│ val   ┆ India   ┆ 72353      ┆ 0.99278            │
+│ val   ┆ US      ┆ 108248     ┆ 0.99603            │
+└───────┴─────────┴────────────┴────────────────────┘
+
+==========================================================================================
+DONE    [3,895s elapsed | RAM in use 11.9 GB]
+==========================================================================================
+saved 69 files, 2.51 GB | total time 64.9 minutes

@@ -1,0 +1,138 @@
+==========================================================================================
+0. SETUP    [0s elapsed | RAM in use 0.3 GB]
+==========================================================================================
+lightgbm 4.6.0 | polars 1.35.2 | CPUs 4
+stage-B files: train 36, test 33 | query blocks 23 | notebook 06 cut-offs 0.65/0.75
+settings: {'TRAIN_SLIPS_PER_HALF': 1000000, 'ROUNDS': 300, 'LR': 0.08, 'LEAVES': 63, 'MIN_LEAF': 200, 'THRESHOLDS': [0.3, 0.325, 0.35, 0.375, 0.4, 0.425, 0.45, 0.475, 0.5, 0.525, 0.55, 0.575, 0.6, 0.625, 0.65, 0.675, 0.7, 0.725, 0.75, 0.775, 0.8, 0.825, 0.85, 0.875, 0.9, 0.925, 0.95, 0.975, 0.99], 'EF_FLOORS': [0.05, 0.1, 0.2, 0.3]}
+
+==========================================================================================
+1. TRAINING SET (context features)    [1s elapsed | RAM in use 0.3 GB]
+==========================================================================================
+train pairs: 121,463,169  slips: 10,320,219  | RAM 12.7 GB
+half 0: 11,871,959 rows, true pairs 550,301
+half 1: 11,763,794 rows, true pairs 549,174
+
+==========================================================================================
+2. TRAINING THE TWO CONTEXT MODELS    [133s elapsed | RAM in use 22.1 GB]
+==========================================================================================
+context model trained on half 0: 5.4 min
+context model trained on half 1: 4.3 min
+Which clues the context model relies on most:
+┌──────────────┬───────────┐
+│ feature      ┆ share_pct │
+╞══════════════╪═══════════╡
+│ pB           ┆ 50.55     │
+│ q_margin     ┆ 47.48     │
+│ q_p1         ┆ 0.9       │
+│ q_p2         ┆ 0.13      │
+│ b_gap_top1   ┆ 0.12      │
+│ sR           ┆ 0.08      │
+│ b_src_top1   ┆ 0.07      │
+│ b_top5       ┆ 0.05      │
+│ b_src_top2   ┆ 0.05      │
+│ q_sum        ┆ 0.05      │
+│ b_sum        ┆ 0.04      │
+│ ad_tset      ┆ 0.04      │
+│ b_top4       ┆ 0.04      │
+│ nm_jw        ┆ 0.04      │
+│ b_src_sum    ┆ 0.04      │
+│ b_n_cands    ┆ 0.04      │
+│ b_top1       ┆ 0.04      │
+│ b_top3       ┆ 0.04      │
+│ b_top2       ┆ 0.04      │
+│ q_best_other ┆ 0.03      │
+│ s_chain      ┆ 0.03      │
+│ nm_tset      ┆ 0.02      │
+│ num_s_all_in ┆ 0.02      │
+│ q_n_gt01     ┆ 0.01      │
+│ q_gap_best   ┆ 0.01      │
+└──────────────┴───────────┘
+
+==========================================================================================
+3. SCORING ALL TRAINING PAIRS WITH THE CONTEXT MODEL    [718s elapsed | RAM in use 18.5 GB]
+==========================================================================================
+  train chunk 1/10: 12,210,337 pairs scored | elapsed 13 min | RAM 20.4 GB
+  train chunk 2/10: 12,084,334 pairs scored | elapsed 15 min | RAM 22.6 GB
+  train chunk 3/10: 12,207,735 pairs scored | elapsed 16 min | RAM 22.7 GB
+  train chunk 4/10: 12,083,651 pairs scored | elapsed 17 min | RAM 22.8 GB
+  train chunk 5/10: 12,210,237 pairs scored | elapsed 18 min | RAM 23.0 GB
+  train chunk 6/10: 12,088,351 pairs scored | elapsed 20 min | RAM 23.5 GB
+  train chunk 7/10: 12,203,065 pairs scored | elapsed 21 min | RAM 24.1 GB
+  train chunk 8/10: 12,088,341 pairs scored | elapsed 22 min | RAM 20.0 GB
+  train chunk 9/10: 12,204,715 pairs scored | elapsed 24 min | RAM 23.1 GB
+  train chunk 10/10: 12,082,403 pairs scored | elapsed 25 min | RAM 23.6 GB
+scored 121,463,169 pairs | RAM 23.6 GB
+
+==========================================================================================
+4. DECISION RULES (chosen on TRAIN businesses)    [1,503s elapsed | RAM in use 23.7 GB]
+==========================================================================================
+best business per slip found once | RAM 24.8 GB
+┌──────────────────────────────────────────────────┬─────────┬─────────┐
+│ rule                                             ┆ train   ┆ val     │
+╞══════════════════════════════════════════════════╪═════════╪═════════╡
+│ notebook 06 (stage B, cut-off 0.65/0.75)         ┆ 0.97976 ┆ 0.98001 │
+│ stage C, cut-off 0.65/0.675                      ┆ 0.98124 ┆ 0.98165 │
+│ stage C, expected-F0.5 per business (floor 0.05) ┆ 0.98158 ┆ 0.98188 │
+└──────────────────────────────────────────────────┴─────────┴─────────┘
+CHOSEN (by TRAIN score): {'rule': 'expected_f', 'floor': 0.05, 'T': 0.65, 'T_empty': 0.675}
+
+*** PRACTICE EXAM (val) F0.5 by country ***
+┌─────────┬─────────┬────────────┐
+│ country ┆ F05     ┆ businesses │
+╞═════════╪═════════╪════════════╡
+│ India   ┆ 0.98044 ┆ 72353      │
+│ US      ┆ 0.98284 ┆ 108248     │
+└─────────┴─────────┴────────────┘
+PRACTICE EXAM (val) overall F0.5: 0.98188   (notebook 06: 0.98001)
+
+==========================================================================================
+5. ERROR BREAKDOWN (practice exam)    [1,699s elapsed | RAM in use 24.8 GB]
+==========================================================================================
+┌──────────────────────────────────────────────────┬───────┬─────────────┐
+│ mistake                                          ┆ count ┆ points_lost │
+╞══════════════════════════════════════════════════╪═══════╪═════════════╡
+│ MISSED: right business, but not confident enough ┆ 15215 ┆ 0.0074      │
+│ WRONG: a fake slip was matched                   ┆ 3056  ┆ 0.00476     │
+│ MISSED: another business looked better           ┆ 7540  ┆ 0.00383     │
+│ MISSED: true owner not in the short list         ┆ 3935  ┆ 0.00216     │
+│ WRONG: another business's slip was matched       ┆ 258   ┆ 0.00042     │
+└──────────────────────────────────────────────────┴───────┴─────────────┘
+(current practice-exam F0.5 0.98188; 'points_lost' = how much F0.5 would rise if that mistake type vanished)
+
+==========================================================================================
+6. TEST PREDICTIONS AND SUBMISSION FILES    [1,718s elapsed | RAM in use 25.0 GB]
+==========================================================================================
+  test chunk 1/10: 11,215,581 pairs scored | elapsed 33 min | RAM 20.3 GB
+  test chunk 2/10: 11,216,656 pairs scored | elapsed 36 min | RAM 23.7 GB
+  test chunk 3/10: 11,213,654 pairs scored | elapsed 38 min | RAM 24.2 GB
+  test chunk 4/10: 11,222,235 pairs scored | elapsed 40 min | RAM 24.8 GB
+  test chunk 5/10: 11,215,870 pairs scored | elapsed 43 min | RAM 21.0 GB
+  test chunk 6/10: 11,204,894 pairs scored | elapsed 45 min | RAM 21.5 GB
+  test chunk 7/10: 11,221,394 pairs scored | elapsed 47 min | RAM 22.4 GB
+  test chunk 8/10: 11,211,881 pairs scored | elapsed 50 min | RAM 22.6 GB
+  test chunk 9/10: 11,208,756 pairs scored | elapsed 52 min | RAM 23.1 GB
+  test chunk 10/10: 11,215,437 pairs scored | elapsed 55 min | RAM 18.0 GB
+matching_results.tsv: 1,732,544 rows, 5,807,009 matches, 5.7% with no match, 3.35 matches per business
+┌─────────┬─────────┬────────────┬──────────────┐
+│ country ┆ matches ┆ businesses ┆ per_business │
+╞═════════╪═════════╪════════════╪══════════════╡
+│ France  ┆ 878000  ┆ 259452     ┆ 3.384        │
+│ India   ┆ 2700005 ┆ 809986     ┆ 3.333        │
+│ US      ┆ 2229004 ┆ 663106     ┆ 3.361        │
+└─────────┴─────────┴────────────┴──────────────┘
+candidate_pairs.tsv copied from notebook 06 (same short lists: what the models score)
+official validator output:
+ML Challenge 2026 — submission validator
+  test dir: /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test
+  required S1 entities: 1732544
+  matching_results.tsv: 1732544 rows (97899 empty, 1634645 non-empty).
+  candidate_pairs.tsv: 1732544 rows (1 empty, 1732543 non-empty).
+
+WARNING: ID-existence check is OFF (the default) — not checking that matched/candidate IDs exist in the test set. Every other rule is still checked. Re-run with --check-ids to enable it (needs test_source2/3.tsv; uses more memory). A nonexistent ID only lowers your score, never rejects your submission.
+PASS — no blocking issues found. Safe to submit.
+
+
+==========================================================================================
+DONE    [3,474s elapsed | RAM in use 10.6 GB]
+==========================================================================================
+total time 57.9 minutes

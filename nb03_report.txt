@@ -1,0 +1,297 @@
+
+==========================================================================================
+0. SETUP    [0s elapsed | RAM in use 0.1 GB]
+==========================================================================================
+polars 1.35.2 | fast top-k library (sparse_dot_topn): yes | CPUs: 4
+settings: {'HIDE_FRAC': 0.18, 'VAL_FRAC': 0.1, 'LOCK_FRAC': 0.1, 'K_MAX': 50, 'JOINT_W': 0.5, 'MAX_DF': 0.02, 'NAME_MAXLEN': 48}
+
+==========================================================================================
+1. LOADING DATA AND BUILDING THE HONEST SPLIT    [10s elapsed | RAM in use 0.1 GB]
+==========================================================================================
+┌────────┬────────────┐
+│ fold   ┆ businesses │
+╞════════╪════════════╡
+│ hidden ┆ 397758     │
+│ lock   ┆ 180312     │
+│ train  ┆ 1448150    │
+│ val    ┆ 180601     │
+└────────┴────────────┘
+
+S2/S3 records per S1 business:  all businesses = 4.68   after hiding = 5.70   (the real test set has 5.5-5.8)
+Share of S2/S3 records that now belong to nobody: 39.3%  (was 26% before hiding)
+
+==========================================================================================
+2. LEARNING THE INDIAN-WORD DICTIONARY (from train-fold pairs only)    [78s elapsed | RAM in use 6.2 GB]
+==========================================================================================
+Indian-script name copies in train fold: 361,962   aligned word pairs: 1,263,639
+dictionary size: 1,312 words
+examples: लिमिटेड=limited, प्राइवेट=private, लि=ltd, प्रा=pvt, லிமிடெட்=limited, લિમિટેડ=limited, লিমিটেড=limited, లిమిటెడ్=limited, பிரைவேட்=private, ಲಿಮಿಟೆಡ್=limited, પ્રાઇવેટ=private, প্রাইভেট=private, ప్రైవేట్=private, ಪ್ರೈವೇಟ್=private, ലിമിറ്റഡ്=limited, एलएलपी=llp, പ്രൈവറ്റ്=private, इंटरनेशनल=international, टेक=tech, ग्लोबल=global, कंसल्टिंग=consulting, मैनेजमेंट=management, आईटी=it, इंडस्ट्रीज=industries, इंफ्रास्ट्रक्चर=infrastructure, इंफ्रा=infra, वेंचर्स=ventures, ट्रेडिंग=trading, एनर्जी=energy, एक्सपोर्ट्स=exports
+
+==========================================================================================
+3. CLEANING    [112s elapsed | RAM in use 6.5 GB]
+==========================================================================================
+index (S1 businesses, hidden removed): 1,809,063    queries (validation S2/S3 copies): 626,503
+
+Before -> after cleaning (random validation copies, incl. Indian-script ones):
+  ઇન્ટરનેશનલ જય કન્સલ્ટન્ટ્સ પ્રાઇવેટ લિમિટ… -> international jay consultants private l… [skeleton: internationaljayconsultants]
+  11, Shivalik Bunglows Opp. Anandnagar, 10… -> 11 shivalik bunglows opp anandnagar 100 ring rd satellite ahmedabad j…
+  ----------------------------------------------------------------------
+  बेस्ट इंफ्रा प्राइवेट लिमिटेड              -> best infra private limited               [skeleton: bestinfra]
+  1717, Sohanganj, New Delhi, Central Delhi… -> 1717 sohanganj new delhi central delhi dilli
+  ----------------------------------------------------------------------
+  एस हॉस्पिटैलिटी प्राइवेट लिमिटेड           -> ace hospitality private limited          [skeleton: acehospitality]
+  Madhya Pradesh, BHOPAL, HUZUR, PALLAVI NA… -> madhya pradesh bhopal huzur pallavi ngr bawadiakalan rd 181
+  ----------------------------------------------------------------------
+  ಗ್ರೀನ್ ಪ್ರೊಡಕ್ಟ್ಸ್ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್       -> green products private limited           [skeleton: greenproducts]
+  Orchid Block E, Sarjapura Outer Ring Road… -> orchid block e sarjapura outer ring rd bangalore karnatak
+  ----------------------------------------------------------------------
+  বিজয় অ্যাগ্রো                             -> vijay agro                               [skeleton: vijayagro]
+  1/D RAM NARAYAN MOTILAL LANE, CALCUTTA, W… -> 1 d ram narayan motilal ln calcutta w bengal
+  ----------------------------------------------------------------------
+  ಅರ್ಬನ್ ಐಟಿ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್               -> urban it private limited                 [skeleton: urbanit]
+  SH NO.G8, BANGALORE, Karnataka             -> sh no g8 bangalore karnataka
+  ----------------------------------------------------------------------
+  प्राइम डेवलपर्स प्रा. लि.                  -> prime developers pvt ltd                 [skeleton: primedevelopers]
+  Plot No C 5/1, Tasawade Midc, Varade, Tal… -> plot no c 5 1 tasawade midc varade tal karad satara karad mh
+  ----------------------------------------------------------------------
+  લોટસ સોલ્યુશન્સ પ્રાઇવેટ લિમિટેડ           -> lotus solutions private limited          [skeleton: lotussolutions]
+  3-05, VADODARA, Gujarat                    -> 3 5 vadodara gujarat
+  ----------------------------------------------------------------------
+  Capital Management Llc                     -> capital management llc                   [skeleton: capitalmanagement]
+  Kentucky, Mount Washington, 174 Lincoln Dr -> kentucky mount washington 174 lincoln dr
+  ----------------------------------------------------------------------
+  Behavioral Health Partners óf New York     -> behavioral health partners of new york   [skeleton: behavioralhealthpartnersnewyo…]
+  206 Washington St, null, New York          -> 206 washington st new york
+  ----------------------------------------------------------------------
+  Electronic  Investment Uohdoin LLC         -> electronic investment uohdoin llc        [skeleton: electronicinvestmentuohdoin]
+  009318 95th Way, Floor 1, Scottsdale Hopi… -> 9318 95th way flr 1 scottsdale hopi arizona
+  ----------------------------------------------------------------------
+  DOUM (INC.)                                -> doum inc                                 [skeleton: doum]
+  HIGHWAY 53, ARKADELPHIA, AR                -> hwy 53 arkadelphia ar
+  ----------------------------------------------------------------------
+  Sheats Agmricn Hovnanian, LLC              -> sheats agmricn hovnanian llc             [skeleton: sheatsagmricnhovnanian]
+  01422 Blaine Ave, Wisconsin, City Of Jane… -> 1422 blaine ave wisconsin city of janesville
+  ----------------------------------------------------------------------
+  holleyspecial.com                          -> holleyspecial                            [skeleton: holleyspecial]
+  University Park, 3425 Shenandoah Avenue, … -> university park 3425 shenandoah ave texas
+  ----------------------------------------------------------------------
+  Sava Inc. Center                           -> sava inc center                          [skeleton: savacenter]
+  WI, VILLAGE OF LAKE HALLIE, 2436 126TH ST  -> wi village of lake hallie 2436 126th st
+  ----------------------------------------------------------------------
+  uptowndeli.com                             -> uptowndeli                               [skeleton: uptowndeli]
+  14615-D 13rd Street, Vancouver, Washington -> 14615 d 13rd st vancouver washington
+  ----------------------------------------------------------------------
+  Innovative  Empire Brown LLC               -> innovative empire brown llc              [skeleton: innovativeempirebrown]
+  10394 Mbffett Rd, Semmes, Alabama          -> 10394 mbffett rd semmes alabama
+  ----------------------------------------------------------------------
+  Professional  Telecom                      -> professional telecom                     [skeleton: professionaltelecom]
+  191 Spumonte Ct, Los Banos, California     -> 191 spumonte ct los banos california
+  ----------------------------------------------------------------------
+  Moreno's  Associates Associates            -> moreno s associates associates           [skeleton: morenoassociatesassociates]
+  10777 Dale Rd, DAE, Indiana                -> 10777 dale rd dae indiana
+  ----------------------------------------------------------------------
+  Ferrari Lion Llc                           -> ferrari lion llc                         [skeleton: ferrarilion]
+  45 Pinyon Circle, Pinehurst, North Caroli… -> 45 pinyon cir pinehurst carolina
+  ----------------------------------------------------------------------
+
+True validation pairs after cleaning (compare with the diagnostics: skeleton equal was ~50%):
+┌─────────┬──────────┬────────┬────────────────┬────────────────────────┐
+│ country ┆ nonlatin ┆ pairs  ┆ skeleton_equal ┆ all_S1_numbers_in_copy │
+╞═════════╪══════════╪════════╪════════════════╪════════════════════════╡
+│ India   ┆ false    ┆ 206153 ┆ 66.58          ┆ 88.34                  │
+│ India   ┆ true     ┆ 45424  ┆ 92.31          ┆ 83.28                  │
+│ US      ┆ false    ┆ 374926 ┆ 60.8           ┆ 75.08                  │
+└─────────┴──────────┴────────┴────────────────┴────────────────────────┘
+
+==========================================================================================
+4. SEARCH (copy -> most similar S1 businesses), per country    [174s elapsed | RAM in use 8.3 GB]
+==========================================================================================
+India: index 724,492 businesses, 251,577 queries, name pieces 19,336, address words 282,811  (built in 13s, RAM 9.3 GB)
+   joint    search done in 248s   (RAM 9.9 GB)
+   name     search done in 141s   (RAM 10.2 GB)
+   address  search done in 51s   (RAM 10.4 GB)
+US: index 1,084,571 businesses, 374,926 queries, name pieces 26,176, address words 135,636  (built in 20s, RAM 12.7 GB)
+   joint    search done in 825s   (RAM 10.3 GB)
+   name     search done in 705s   (RAM 10.8 GB)
+   address  search done in 70s   (RAM 11.1 GB)
+
+==========================================================================================
+5. RECALL: how often the TRUE owner is in the shortlist    [2,264s elapsed | RAM in use 8.7 GB]
+==========================================================================================
+Recall (%) of each search at different shortlist sizes K (all validation copies):
+┌─────────┬───────┬───────┬───────┬───────┬───────┬───────┐
+│ search  ┆ @1    ┆ @3    ┆ @5    ┆ @10   ┆ @20   ┆ @50   │
+╞═════════╪═══════╪═══════╪═══════╪═══════╪═══════╪═══════╡
+│ joint   ┆ 96.57 ┆ 97.79 ┆ 98.13 ┆ 98.46 ┆ 98.78 ┆ 99.32 │
+│ name    ┆ 51.17 ┆ 64.21 ┆ 68.36 ┆ 73.05 ┆ 78.32 ┆ 88.19 │
+│ address ┆ 78.0  ┆ 85.29 ┆ 87.39 ┆ 89.0  ┆ 90.0  ┆ 91.06 │
+└─────────┴───────┴───────┴───────┴───────┴───────┴───────┘
+
+Joint search recall by group:
+┌─────────┬──────────┬────────────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ country ┆ nonlatin ┆ addr_empty ┆ copies ┆ @1    ┆ @5    ┆ @10   ┆ @20   ┆ @50   │
+╞═════════╪══════════╪════════════╪════════╪═══════╪═══════╪═══════╪═══════╪═══════╡
+│ India   ┆ false    ┆ false      ┆ 196522 ┆ 97.33 ┆ 98.57 ┆ 98.83 ┆ 99.05 ┆ 99.35 │
+│ India   ┆ false    ┆ true       ┆ 9631   ┆ 56.29 ┆ 73.62 ┆ 77.74 ┆ 82.66 ┆ 92.8  │
+│ India   ┆ true     ┆ false      ┆ 45352  ┆ 95.76 ┆ 97.15 ┆ 97.39 ┆ 97.85 ┆ 99.17 │
+│ India   ┆ true     ┆ true       ┆ 72     ┆ 9.72  ┆ 18.06 ┆ 29.17 ┆ 41.67 ┆ 87.5  │
+│ US      ┆ false    ┆ false      ┆ 357212 ┆ 99.32 ┆ 99.75 ┆ 99.83 ┆ 99.88 ┆ 99.92 │
+│ US      ┆ false    ┆ true       ┆ 17714  ┆ 57.1  ┆ 76.75 ┆ 80.96 ┆ 85.05 ┆ 90.7  │
+└─────────┴──────────┴────────────┴────────┴───────┴───────┴───────┴───────┴───────┘
+
+Combining the three searches (union). 'perfect_model_F0.5' = best score possible with this shortlist
+(v9 for comparison: perfect-model ceiling 0.9936 at ~4.5 candidates per business; the leader scored 0.9981)
+┌─────────┬────────┬───────────┬──────────┬────────────────┬──────────────────┬────────────────────┐
+│ joint_K ┆ name_K ┆ address_K ┆ recall_% ┆ cands_per_copy ┆ cands_per_S1_est ┆ perfect_model_F0.5 │
+╞═════════╪════════╪═══════════╪══════════╪════════════════╪══════════════════╪════════════════════╡
+│ 10      ┆ 0      ┆ 0         ┆ 98.457   ┆ 10.0           ┆ 57.0             ┆ 0.99498            │
+│ 20      ┆ 0      ┆ 0         ┆ 98.779   ┆ 20.0           ┆ 114.0            ┆ 0.99609            │
+│ 50      ┆ 0      ┆ 0         ┆ 99.316   ┆ 50.0           ┆ 285.0            ┆ 0.99789            │
+│ 10      ┆ 5      ┆ 5         ┆ 98.555   ┆ 14.3           ┆ 81.0             ┆ 0.99535            │
+│ 10      ┆ 10     ┆ 10        ┆ 98.59    ┆ 21.6           ┆ 123.0            ┆ 0.99546            │
+│ 20      ┆ 10     ┆ 10        ┆ 98.872   ┆ 28.7           ┆ 164.0            ┆ 0.99643            │
+│ 20      ┆ 20     ┆ 20        ┆ 98.913   ┆ 43.1           ┆ 246.0            ┆ 0.99656            │
+│ 30      ┆ 20     ┆ 20        ┆ 99.11    ┆ 48.9           ┆ 279.0            ┆ 0.99723            │
+│ 50      ┆ 20     ┆ 20        ┆ 99.371   ┆ 64.6           ┆ 368.0            ┆ 0.99808            │
+│ 50      ┆ 50     ┆ 50        ┆ 99.391   ┆ 102.2          ┆ 583.0            ┆ 0.99814            │
+└─────────┴────────┴───────────┴──────────┴────────────────┴──────────────────┴────────────────────┘
+
+==========================================================================================
+6. TRUE OWNERS STILL MISSED (union 20/20/20)    [2,344s elapsed | RAM in use 27.9 GB]
+==========================================================================================
+missed copies: 6,812 of 626,503 (1.087%)
+┌─────────┬──────────┬────────────┬──────┐
+│ country ┆ nonlatin ┆ addr_empty ┆ n    │
+╞═════════╪══════════╪════════════╪══════╡
+│ US      ┆ false    ┆ true       ┆ 2647 │
+│ India   ┆ false    ┆ true       ┆ 1670 │
+│ India   ┆ false    ┆ false      ┆ 1441 │
+│ India   ┆ true     ┆ false      ┆ 727  │
+│ US      ┆ false    ┆ false      ┆ 285  │
+│ India   ┆ true     ┆ true       ┆ 42   │
+└─────────┴──────────┴────────────┴──────┘
+  S1   Guru International Private Limited     | No.755, 8Th Main, Jp Nagar 3Rd Phase, Bengaluru, Bangalore,…
+  copy Sri Guru Private International Limited | 
+  cleaned: S1 'guruinternational' vs copy 'guruinternational'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Prairie Coalition                      | NY, 59 Erie Street, Port Jervis
+  copy prairie coalition Trading              | 
+  cleaned: S1 'prairiecoalition' vs copy 'prairiecoalitiontrading'   ranks: joint 24, name 24, address -
+  ----------------------------------------------------------------------
+  S1   American Architecture LLC              | 380 1/3 Bay Street, Staten Island, NY
+  copy American LLC Services Enterprises      | 
+  cleaned: S1 'americanarchitecture' vs copy 'americanservicesenterpri…'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Prime Energy Private Limited           | C-4, Press Apartments 23, I.P. Ext, New Delhi, East Delhi, …
+  copy Smt Prime Energy Limited Private       | East Delhi, दिल्ली, C-4, New Delhi
+  cleaned: S1 'primeenergy' vs copy 'primeenergy'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Matech LLC                             | 19225 45th Place, Issaquah, WA
+  copy Matech Enterprises                     | 
+  cleaned: S1 'matech' vs copy 'matechenterprises'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Great Consulting Private Limited       | 1, Hatgachhia, Dhapa Road, Kolkata, Kolkata, Howrah, West B…
+  copy গ্রেট কনসাল্টিং প্রাইভেট লিমিটেড       | 1, Howrah, WB
+  cleaned: S1 'greatconsulting' vs copy 'greatconsulting'   ranks: joint 43, name 32, address -
+  ----------------------------------------------------------------------
+  S1   Bombay Food Private Limited            | First Floor, Above Hdfc Bank Warje Bridge, Warje, Maharasht…
+  copy बॉम्बे फूड प्राइवेट लिमिटेड            | PUNE, Maharashtra, NO. 02
+  cleaned: S1 'bombayfood' vs copy 'bombayfood'   ranks: joint 25, name 25, address -
+  ----------------------------------------------------------------------
+  S1   Real International Private Limited     | 3/316, Sivasankarapuram, Pattu Thurai Po, Attur Tk, Salem, …
+  copy Shri ZEPHNOVI                          | SALEM, 3/316, Tamil Nadu
+  cleaned: S1 'realinternational' vs copy 'zephnovi'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Sai Technologies Limited               | Avatar Nivas Srinagar Colony Main Road, Panjagutta, H.No.8-…
+  copy Sai Technologies [Ltd]                 | H.no.8-2-1/1/3, Hyderabad City Region, Hyderabad, TG
+  cleaned: S1 'saitechnologies' vs copy 'saitechnologies'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Baba Impex Private Limited             | Chennai, No 12, Tamil Nadu, First Street, Thirupathy Nagar,…
+  copy பாபா இம்பெக்ஸ் Private Limited         | NO 9-12, CHENNAI, Tamil Nadu
+  cleaned: S1 'babaimpex' vs copy 'babaimpex'   ranks: joint 32, name 32, address -
+  ----------------------------------------------------------------------
+  S1   Plumbers Union Local No 808            | 4 Carey Lane, Streamwood, IL
+  copy Plumbers Union Local No Trading        | 
+  cleaned: S1 'plumbersunionlocalno808' vs copy 'plumbersunionlocalnotrad…'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Capital Otg                            | 16280 Dudley Road, Unit 16284C, Vance, AL
+  copy Capital Service Trading                | 
+  cleaned: S1 'capitalotg' vs copy 'capitalservicetrading'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Jay Builders Private Limited           | 6/G, Tara Chand Ganguly Street, Howrah, West Bengal
+  copy জয় বিল্ডার্স Private Limited          | Door No 240 6/G, null, Haora, Howrah, WB
+  cleaned: S1 'jaybuilders' vs copy 'jaybuilders'   ranks: joint 39, name 39, address -
+  ----------------------------------------------------------------------
+  S1   Apex Consulting                        | Howrah, Kolkata, 18/1, Srimanta Dey Lane, Kolkata, West Ben…
+  copy Apex Consu1ting                        | 
+  cleaned: S1 'apexconsulting' vs copy 'apexconsuiting'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Swastik It Private Limited             | B-1/06, Ph-01, G/F Jj Colony Madanpur Khadar, South Delhi, …
+  copy स्वस्तिक आईटी प्राइवेट लिमिटेड         | BLOCK E-243 B-1/06, SOUTH DELHI, Delhi
+  cleaned: S1 'swastikit' vs copy 'swastikit'   ranks: joint 28, name 24, address -
+  ----------------------------------------------------------------------
+  S1   Dita's Bakery Corp                     | King George County, 2201 Chapel Way, VA
+  copy Dita's Corp  Services                  | 
+  cleaned: S1 'ditabakery' vs copy 'ditaservices'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Royal Hospitality                      | No. 3, 12Th Main Road, Sbm Colony, Brindavan Nagar, Mathike…
+  copy Royal Center                           | No. 3, ಕರ್ನಾಟಕ, null, Bangalore
+  cleaned: S1 'royalhospitality' vs copy 'royalcenter'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Karma Communications-Ghaziabad         | F 708, A 12, 7Th Floor, Aditya Corporate Rdc, Ghaziabad, Ut…
+  copy Smt Karma Center                       | 
+  cleaned: S1 'karmacommunicationsghazi…' vs copy 'karmacenter'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Solis Series of Phoenix LLC            | AZ, Phoenix, 7123 Park Street
+  copy Rizapyra                               | PARK ST, LAVVEEN CITY, AZ
+  cleaned: S1 'solisseriesphoenix' vs copy 'rizapyra'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Urban Power Private Limited            | No 15, Ground Floor Sry Layout 2Nd Phase, Mylasandra Dinne,…
+  copy Dr Urban Prívate Limited Services      | No 015, Bangalore, KA
+  cleaned: S1 'urbanpower' vs copy 'urbanservices'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Health & Co Ltd                        | 21/95, Rajasthan, Near Mansarovar Metro Station, Kaveri Pat…
+  copy Jaxwex                                 | 21/95/3, Jaipur, <NULL>, RJ
+  cleaned: S1 'health' vs copy 'jaxwex'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Classic Solutions Private Limited      | Pune City, Pune, Sr 26/1/2 2/2/5, Flot No. 16, Vishal Nagar…
+  copy Classic Private Limited Services       | 
+  cleaned: S1 'classicsolutions' vs copy 'classicservices'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Star Care Private Limited              | Mumbai City, Rohit Apt, 3Rd X-Lane, Lokhand Wala Complex, A…
+  copy Shri Star Care                         | 
+  cleaned: S1 'starcare' vs copy 'starcare'   ranks: joint 31, name 31, address -
+  ----------------------------------------------------------------------
+  S1   Orthopedic Care Inc.                   | Hope Mills, NC, 4479 Cameron Road
+  copy Orthopedic Inc Care Enterprises        | 
+  cleaned: S1 'orthopediccare' vs copy 'orthopediccareenterprises'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Super Constructions Pvt Ltd            | Sheelaviharcolerandwane, Flno6Shriniketanaptplno12, Pune, P…
+  copy Super Constructions Pvt Pvt            | 
+  cleaned: S1 'superconstructions' vs copy 'superconstructions'   ranks: joint 35, name 35, address -
+  ----------------------------------------------------------------------
+  S1   Metro Medical Center                   | 38480 Flanders Drive, Solon, OH
+  copy Metro Medical Enterprises              | 
+  cleaned: S1 'metromedicalcenter' vs copy 'metromedicalenterprises'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+  S1   Modern Sharma Pvt. Ltd.                | Off. No. 3 Venkateshwar House, 17/7, Final Plot No. 13/2, K…
+  copy Ltd. Modern Pvt. Center                | Off. No. B3/3 Venkateshwar House, Pune, Poona, MH
+  cleaned: S1 'modernsharma' vs copy 'moderncenter'   ranks: joint -, name -, address 41
+  ----------------------------------------------------------------------
+  S1   Pacific (India) Consultants Private L… | Flat No. Aa 1702 Antriksh Heights Sector-84, Gurgaon, Harya…
+  copy Shri Pacific (bIndio) Consultants Pri… | 
+  cleaned: S1 'pacificindiaconsultants' vs copy 'pacificbindioconsultants'   ranks: joint 34, name 34, address -
+  ----------------------------------------------------------------------
+  S1   Shree Projects Private Limited         | 3Rd Floor, Bsnl Bhawan, Will Exchange Madhapur, Hyderabad, …
+  copy Shree Projects Private Ltd             | 3Rd Floor, Hyderabad, TG
+  cleaned: S1 'projects' vs copy 'projects'   ranks: joint 25, name 39, address -
+  ----------------------------------------------------------------------
+  S1   Mangla Engineers (India) Private Limi… | R- 29, Back Side, Model Town 3, Dr. Mukerjee Nagar North We…
+  copy meindia.com                            | R- B3/29, Delhi, North West, DL
+  cleaned: S1 'manglaengineersindia' vs copy 'meindia'   ranks: joint -, name -, address -
+  ----------------------------------------------------------------------
+
+==========================================================================================
+DONE    [2,355s elapsed | RAM in use 27.9 GB]
+==========================================================================================
+Total time: 39.2 minutes

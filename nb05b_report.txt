@@ -1,0 +1,141 @@
+==========================================================================================
+0. SETUP    [0s elapsed | RAM in use 0.3 GB]
+==========================================================================================
+lightgbm 4.6.0 | polars 1.35.2 | CPUs 4
+train blocks: 12   test blocks: 11   | train businesses 1,809,063   test businesses 1,732,544
+settings: {'TRAIN_SLIPS_PER_HALF': 200000, 'N_KEEP': 20, 'KEEP_ALWAYS': 8, 'ROUNDS': 150, 'LR': 0.12, 'LEAVES': 31, 'SUB': 3, 'MIN_P': 0.0002, 'TIE_CAP': 100}
+
+==========================================================================================
+1. BUSINESS POPULARITY (how often each business is a slip's top result)    [1s elapsed | RAM in use 0.6 GB]
+==========================================================================================
+┌───────────┬──────────┬───────────┬──────────┐
+│ top1_mean ┆ top1_max ┆ top5_mean ┆ top5_max │
+╞═══════════╪══════════╪═══════════╪══════════╡
+│ 5.705     ┆ 2180     ┆ 28.523    ┆ 12595    │
+└───────────┴──────────┴───────────┴──────────┘
+
+==========================================================================================
+2. TRAINING ROWS FOR THE TWO STAGE-A MODELS    [35s elapsed | RAM in use 2.4 GB]
+==========================================================================================
+eligible training slips: 9,069,708; sampled per half: 200,000 / 200,000
+half 0: 12,850,690 rows, positives 110,014
+half 1: 12,865,524 rows, positives 110,206
+
+==========================================================================================
+3. TRAINING THE TWO STAGE-A MODELS (LightGBM)    [93s elapsed | RAM in use 6.6 GB]
+==========================================================================================
+model trained on half 0: 103s
+model trained on half 1: 103s
+Which clues the stage-A model relies on most (gain):
+┌──────────────┬─────────────────┐
+│ feature      ┆ importance_gain │
+╞══════════════╪═════════════════╡
+│ j_best       ┆ 7.3150242e7     │
+│ n_cands      ┆ 4.2827566e7     │
+│ q_src_s2     ┆ 1.5381238e7     │
+│ j_score      ┆ 1.389738e7      │
+│ a_best       ┆ 1.074357e7      │
+│ j_ratio      ┆ 7.937926e6      │
+│ a_score      ┆ 2.64118e6       │
+│ pop_top1     ┆ 1.370489e6      │
+│ j_second_gap ┆ 1.002344e6      │
+│ pop_top5     ┆ 695003.0        │
+│ a_gap        ┆ 287500.0        │
+│ n_rank       ┆ 264431.0        │
+│ j_gap        ┆ 225697.0        │
+│ j_rank       ┆ 111351.0        │
+│ a_rank       ┆ 68933.0         │
+│ q_nonlatin   ┆ 62085.0         │
+│ j_close      ┆ 19072.0         │
+│ n_score      ┆ 11653.0         │
+│ n_best       ┆ 8147.0          │
+│ n_gap        ┆ 4586.0          │
+│ in_j         ┆ 0.0             │
+│ in_a         ┆ 0.0             │
+│ in_n         ┆ 0.0             │
+│ q_addr_empty ┆ 0.0             │
+│ s_addr_empty ┆ 0.0             │
+└──────────────┴─────────────────┘
+
+==========================================================================================
+4. SCORING ALL SLIPS AND KEEPING THE BEST OWNERS PER SLIP (+ TIES)    [300s elapsed | RAM in use 8.1 GB]
+==========================================================================================
+train train_India_000: 1,000,000 slips -> kept 10,081,106 rows in 252s | elapsed 4 min | RAM 14.9 GB
+train train_India_001: 1,000,000 slips -> kept 10,085,414 rows in 256s | elapsed 8 min | RAM 13.3 GB
+train train_India_002: 1,000,000 slips -> kept 10,505,255 rows in 259s | elapsed 13 min | RAM 14.1 GB
+train train_India_003: 1,000,000 slips -> kept 10,523,299 rows in 262s | elapsed 17 min | RAM 14.4 GB
+train train_India_004: 133,346 slips -> kept 1,402,547 rows in 38s | elapsed 18 min | RAM 9.8 GB
+train train_US_000: 1,000,000 slips -> kept 9,470,752 rows in 240s | elapsed 22 min | RAM 14.6 GB
+train train_US_001: 1,000,000 slips -> kept 9,467,058 rows in 240s | elapsed 26 min | RAM 14.8 GB
+train train_US_002: 1,000,000 slips -> kept 9,473,775 rows in 256s | elapsed 30 min | RAM 13.9 GB
+train train_US_003: 1,000,000 slips -> kept 9,430,311 rows in 251s | elapsed 34 min | RAM 14.6 GB
+train train_US_004: 1,000,000 slips -> kept 9,411,991 rows in 257s | elapsed 39 min | RAM 12.7 GB
+train train_US_005: 1,000,000 slips -> kept 9,417,337 rows in 256s | elapsed 43 min | RAM 14.6 GB
+train train_US_006: 186,873 slips -> kept 1,761,730 rows in 43s | elapsed 44 min | RAM 14.6 GB
+test test_France_000: 1,000,000 slips -> kept 10,030,077 rows in 389s | elapsed 50 min | RAM 12.3 GB
+test test_France_001: 434,993 slips -> kept 4,492,912 rows in 156s | elapsed 53 min | RAM 12.8 GB
+test test_India_000: 1,000,000 slips -> kept 9,237,955 rows in 414s | elapsed 59 min | RAM 13.0 GB
+test test_India_001: 1,000,000 slips -> kept 9,240,187 rows in 405s | elapsed 66 min | RAM 14.4 GB
+test test_India_002: 1,000,000 slips -> kept 9,541,763 rows in 431s | elapsed 73 min | RAM 13.9 GB
+test test_India_003: 1,000,000 slips -> kept 9,677,051 rows in 417s | elapsed 80 min | RAM 13.1 GB
+test test_India_004: 717,565 slips -> kept 6,938,832 rows in 286s | elapsed 85 min | RAM 13.8 GB
+test test_US_000: 1,000,000 slips -> kept 8,506,928 rows in 365s | elapsed 91 min | RAM 12.9 GB
+test test_US_001: 1,000,000 slips -> kept 8,503,921 rows in 360s | elapsed 97 min | RAM 13.2 GB
+test test_US_002: 1,000,000 slips -> kept 8,486,728 rows in 391s | elapsed 104 min | RAM 13.6 GB
+test test_US_003: 817,031 slips -> kept 6,925,698 rows in 296s | elapsed 109 min | RAM 13.7 GB
+
+==========================================================================================
+5. HOW OFTEN IS THE TRUE OWNER STILL IN THE LIST?    [6,822s elapsed | RAM in use 13.7 GB]
+==========================================================================================
+┌────────────────┬─────────┬──────────┬──────────┬──────────┬───────────┬───────────┬────────────────┬─────────────────┬────────────────────┬─────────────────┐
+│ slips_owned_by ┆ slips   ┆ stageA@1 ┆ stageA@3 ┆ stageA@5 ┆ stageA@10 ┆ stageA@20 ┆ joint_search@1 ┆ joint_search@10 ┆ kept_after_pruning ┆ in_04_shortlist │
+╞════════════════╪═════════╪══════════╪══════════╪══════════╪═══════════╪═══════════╪════════════════╪═════════════════╪════════════════════╪═════════════════╡
+│ train          ┆ 5012193 ┆ 96.848   ┆ 97.884   ┆ 98.179   ┆ 98.485    ┆ 98.779    ┆ 97.156         ┆ 98.794          ┆ 99.381             ┆ 99.692          │
+│ val            ┆ 626503  ┆ 96.823   ┆ 97.852   ┆ 98.149   ┆ 98.472    ┆ 98.77     ┆ 97.132         ┆ 98.773          ┆ 99.37              ┆ 99.685          │
+│ lock           ┆ 624008  ┆ 96.865   ┆ 97.881   ┆ 98.19    ┆ 98.501    ┆ 98.807    ┆ 97.156         ┆ 98.801          ┆ 99.389             ┆ 99.693          │
+└────────────────┴─────────┴──────────┴──────────┴──────────┴───────────┴───────────┴────────────────┴─────────────────┴────────────────────┴─────────────────┘
+(stageA@10 / @20 is what the detailed model will see. Compare with joint_search@10: the plain search order.)
+
+True owners that were in notebook 04's shortlist but are NOT kept here — what kind of slips are they?
+lost: 19,443 of 6,262,704 (0.310%)
+┌────────────┬───────────────────────────┬────────────┬──────┐
+│ no_address ┆ true_owner_tied_with_best ┆ tied_group ┆ len  │
+╞════════════╪═══════════════════════════╪════════════╪══════╡
+│ false      ┆ false                     ┆ 1          ┆ 5410 │
+│ true       ┆ false                     ┆ 1          ┆ 5207 │
+│ true       ┆ false                     ┆ 2-10       ┆ 4101 │
+│ true       ┆ false                     ┆ 11-100     ┆ 2038 │
+│ true       ┆ true                      ┆ >100       ┆ 974  │
+│ false      ┆ false                     ┆ 2-10       ┆ 807  │
+│ false      ┆ false                     ┆ 11-100     ┆ 796  │
+│ true       ┆ false                     ┆ >100       ┆ 105  │
+│ true       ┆ true                      ┆ 11-100     ┆ 3    │
+│ true       ┆ true                      ┆ 1          ┆ 2    │
+└────────────┴───────────────────────────┴────────────┴──────┘
+
+Kept slips whose true owner is tied with others (the detailed model must tell these apart):
+┌────────────┬─────────┬───────────┐
+│ tied_group ┆ slips   ┆ share_pct │
+╞════════════╪═════════╪═══════════╡
+│ 1 (no tie) ┆ 6108282 ┆ 97.534    │
+│ 11-100     ┆ 36643   ┆ 0.585     │
+│ 2-10       ┆ 77622   ┆ 1.239     │
+│ >100       ┆ 1363    ┆ 0.022     │
+└────────────┴─────────┴───────────┘
+
+Best possible F0.5 if a perfect model picks from the KEPT owners:
+┌───────┬─────────┬────────────┬────────────────────┐
+│ fold  ┆ country ┆ businesses ┆ perfect_model_F0_5 │
+╞═══════╪═════════╪════════════╪════════════════════╡
+│ lock  ┆ India   ┆ 71814      ┆ 0.9975             │
+│ lock  ┆ US      ┆ 108498     ┆ 0.99873            │
+│ train ┆ India   ┆ 580325     ┆ 0.99735            │
+│ train ┆ US      ┆ 867825     ┆ 0.99865            │
+│ val   ┆ India   ┆ 72353      ┆ 0.9973             │
+│ val   ┆ US      ┆ 108248     ┆ 0.99869            │
+└───────┴─────────┴────────────┴────────────────────┘
+
+==========================================================================================
+DONE    [6,824s elapsed | RAM in use 13.7 GB]
+==========================================================================================
+saved 69 files, 3.43 GB | total time 113.7 minutes

@@ -1,0 +1,364 @@
+
+==========================================================================================
+0. FILES FOUND    [0s elapsed]
+==========================================================================================
+polars version: 1.35.2
+  train_source1            210.1 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_source1.tsv
+  train_source2            489.3 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_source2.tsv
+  train_source3            503.7 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_source3.tsv
+  train_ground_truth       127.0 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_ground_truth.tsv
+  test_source1             175.0 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test/test_source1.tsv
+  test_source2             509.5 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test/test_source2.tsv
+  test_source3             506.0 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test/test_source3.tsv
+
+==========================================================================================
+LOADING TRAINING DATA (sections 1-3 were in part 1)    [34s elapsed]
+==========================================================================================
+S1 2,206,821  S2+S3 10,320,219  true pairs 7,638,365
+
+==========================================================================================
+3b. NUMBERS ON TRUE PAIRS: are the S1 address numbers kept inside the copy?    [133s elapsed]
+==========================================================================================
+┌───────────┬─────┬─────────┬─────────────────────┬────────────────────────┬────────────────────────┬──────────────────┐
+│ a_country ┆ src ┆ pairs   ┆ copy_has_no_numbers ┆ all_S1_numbers_in_copy ┆ copy_has_extra_numbers ┆ no_number_shared │
+╞═══════════╪═════╪═════════╪═════════════════════╪════════════════════════╪════════════════════════╪══════════════════╡
+│ India     ┆ S2  ┆ 1351389 ┆ 4.71                ┆ 81.46                  ┆ 24.18                  ┆ 8.52             │
+│ India     ┆ S3  ┆ 1441722 ┆ 6.21                ┆ 73.49                  ┆ 21.89                  ┆ 10.46            │
+│ US        ┆ S2  ┆ 2213073 ┆ 13.04               ┆ 62.97                  ┆ 19.14                  ┆ 23.72            │
+│ US        ┆ S3  ┆ 2365446 ┆ 11.38               ┆ 72.42                  ┆ 17.94                  ┆ 20.27            │
+└───────────┴─────┴─────────┴─────────────────────┴────────────────────────┴────────────────────────┴──────────────────┘
+
+==========================================================================================
+4. DISTRACTORS (S2/S3 records matched to no S1) AND PLANTED LOOK-ALIKES    [156s elapsed]
+==========================================================================================
+distractor rows: 2,681,854
+┌─────┬─────────┬────────┬──────────┬────────────┬──────────────────────┐
+│ src ┆ country ┆ rows   ┆ nonlatin ┆ addr_empty ┆ has_S1_skeleton_twin │
+╞═════╪═════════╪════════╪══════════╪════════════╪══════════════════════╡
+│ S2  ┆ India   ┆ 537254 ┆ 24.18    ┆ 0.23       ┆ 11.42                │
+│ S2  ┆ US      ┆ 803743 ┆ 0.0      ┆ 0.32       ┆ 27.73                │
+│ S3  ┆ India   ┆ 536249 ┆ 13.38    ┆ 0.28       ┆ 14.96                │
+│ S3  ┆ US      ┆ 804608 ┆ 0.0      ┆ 0.32       ┆ 27.58                │
+└─────┴─────────┴────────┴──────────┴────────────┴──────────────────────┘
+
+For distractors that have an S1 twin with the same name skeleton, how do they differ from that twin?
+┌─────┬─────────┬────────┬────────────────┬──────────────┬────────────────────┬───────────────────────┬───────────────┬─────────────────┬───────────────┐
+│ src ┆ country ┆ rows   ┆ same_norm_name ┆ same_address ┆ house_differs_by_1 ┆ house_differs_2_to_10 ┆ same_postcode ┆ copy_addr_empty ┆ twin_is_chain │
+╞═════╪═════════╪════════╪════════════════╪══════════════╪════════════════════╪═══════════════════════╪═══════════════╪═════════════════╪═══════════════╡
+│ S2  ┆ India   ┆ 61330  ┆ 10.38          ┆ 0.01         ┆ 3.05               ┆ 18.13                 ┆ 55.1          ┆ 0.47            ┆ 59.47         │
+│ S2  ┆ US      ┆ 222868 ┆ 9.85           ┆ 0.01         ┆ 4.4                ┆ 26.49                 ┆ 0.6           ┆ 0.3             ┆ 53.99         │
+│ S3  ┆ India   ┆ 80239  ┆ 12.86          ┆ 0.0          ┆ 2.72               ┆ 16.36                 ┆ 36.54         ┆ 0.53            ┆ 68.17         │
+│ S3  ┆ US      ┆ 221948 ┆ 9.95           ┆ 0.0          ┆ 4.4                ┆ 26.26                 ┆ 0.78          ┆ 0.33            ┆ 53.74         │
+└─────┴─────────┴────────┴────────────────┴──────────────┴────────────────────┴───────────────────────┴───────────────┴─────────────────┴───────────────┘
+┌─────┬─────────┬────────┬──────────────────────────┬─────────────────────┐
+│ src ┆ country ┆ rows   ┆ all_twin_numbers_in_fake ┆ fake_has_no_numbers │
+╞═════╪═════════╪════════╪══════════════════════════╪═════════════════════╡
+│ S2  ┆ India   ┆ 56420  ┆ 3.78                     ┆ 1.11                │
+│ S2  ┆ US      ┆ 222868 ┆ 0.06                     ┆ 0.9                 │
+│ S3  ┆ India   ┆ 73824  ┆ 2.2                      ┆ 1.58                │
+│ S3  ┆ US      ┆ 221948 ┆ 0.13                     ┆ 0.89                │
+└─────┴─────────┴────────┴──────────────────────────┴─────────────────────┘
+
+Examples: distractor vs its S1 twin
+  S1 twin  Blue Institute LLC                       | 68 Garden Circle, WV, Bridgeport
+  S3 FAKE  Blue  Institute of                       | Pekin, Illinois, 418 Edgewood Drive
+  ------------------------------------------------------------
+  S1 twin  Better Summit Brc LLC                    | 7150 Wharfside Lane, Unit APT 1B, Indianapolis, IN
+  S3 FAKE  Better Summit Brc Corp                   | 7163 Wharfside Ln, # APT 1B, Indianapolis, Indiana
+  ------------------------------------------------------------
+  S1 twin  Mcnees Medical Center                    | 20 Pine View Drive, Radford City, VA
+  S3 FAKE  Mcnees Medical Center  Corp              | 31 Pine View Dr, Radford City, Virginia
+  ------------------------------------------------------------
+  S1 twin  Curcio, Stewart & Cosgrove LLC           | 220 Harvest, Imperial, MO
+  S3 FAKE  Co Curcio, Stewart & Cosgrove            | 221 Harvest, Imperial, Missouri
+  ------------------------------------------------------------
+  S1 twin  Primary Care Health Partners             | 703 Corbin Street, Bethalto, IL
+  S2 FAKE  Primary Care Health [Partners]           | 838 MARION AVE, HIGHLAND PARK, IL
+  ------------------------------------------------------------
+  S1 twin  Newell and Stephens                      | 216 79, Thrall, TX
+  S3 FAKE  Newell and  Stephens Co                  | 218 79, Thrll, Texas
+  ------------------------------------------------------------
+  S1 twin  Prairie Pinnacle Braemar Inc             | 5001 South Avenue, Unit 254, Toledo, OH
+  S2 FAKE  Prairie Pinnacle Braemar LLC             | 00177 SOUTH ST, BARKER, NY
+  ------------------------------------------------------------
+  S1 twin  Bailey Eco Partners                      | 128 Elm Street, Cambridge, MA
+  S2 FAKE  Bailey  Eco Partners LLC                 | 133 ELM STERET, CAMBRIDGE, MA
+  ------------------------------------------------------------
+  S1 twin  Granite                                  | 524 Barrenwood Drive, Wadsworth City, OH
+  S3 FAKE  Granite  Ltd                             | 1008 Heritage Dr, PMB 876, Bardsttown, Kentucky
+  ------------------------------------------------------------
+  S1 twin  Value Business Global                    | 148 Jordan Road, Fairmont, WV
+  S2 FAKE  Value Business Co Global                 | 151 JORDAN ROAD, FAIRMONT, WV
+  ------------------------------------------------------------
+  S1 twin  Total Technical Dynamics Inc             | 105 Quarry Road, Tuscumbia, AL
+  S3 FAKE  Total Technical Dynamics Corp            | 107 Quary Rd, Tuscumbia CITY, Alabama
+  ------------------------------------------------------------
+  S1 twin  First Synagogue                          | New Caney, 2631 Michaelangelo, TX
+  S2 FAKE  first synagogue ltd                      | 3718 AVE M, GALVESTON TOWNSHIP, TX
+  ------------------------------------------------------------
+  S1 twin  Cristina's Anchor Hair Studio            | 12674 Chukut Trail, Tucson, AZ
+  S2 FAKE  Cristina'S Anchor Hair Studio Corp       | 12679 CHUKUT TRL, TUCSON, AZ
+  ------------------------------------------------------------
+  S1 twin  Cascade Paloma LLC                       | 6734 Green Sage Drive, Houston, TX
+  S2 FAKE  cascade paloma co                        | 6741 GREEN SAGE DR, PO BOX 3688, HOUSTON, TX
+  ------------------------------------------------------------
+  S1 twin  Womens Health Specialists Partners       | Tomball, TX, 21006 Sweet Bluebell Circle
+  S2 FAKE  Womens Health-Specialists Partners       | 103 1/2 MOOSE RIDGE DR, WATERFORD, ME
+  ------------------------------------------------------------
+  S1 twin  Digital Infra Pvt Ltd                    | Flat 1A, 1St Floor, Siddhidata, Apartment, Basunagar 2…
+  S3 FAKE  Digital Infra                            | H.no 098 Bachooali House Bachooali Road, Mumbai, MH
+  ------------------------------------------------------------
+  S1 twin  Pioneer Elite Yield, LLC                 | 401 Third Street, Dunlap, IA
+  S2 FAKE  Pioneer Elite Yield Inc                  | 9 HADDEN AVE, null, WHITE PLAINS, NY
+  ------------------------------------------------------------
+  S1 twin  Grand Total Biotechnologies Inc.         | 11 Angela Circle, Burlington, MA
+  S3 FAKE  Grand Total Biotechnologies Corp.        | 9014 Crestleigh Road, Ellicott City, Maryland
+  ------------------------------------------------------------
+  S1 twin  Classic Grand Canary Inc                 | 150 Bills Road, Pulaski, TN
+  S3 FAKE  Classic Grand  Canary Co                 | 171 Bills Rd, Pulaski, Tennessee
+  ------------------------------------------------------------
+  S1 twin  JRJ Space Corporation                    | 3/A Patel Terrace (Vora Estate), Sahaji Raje Marg (Coa…
+  S2 FAKE  JRJ Space Limited                        | 38 C R AVENUE9TH FLOOR ROOM NO-908B BOWBAZAR, KOLKATA,…
+  ------------------------------------------------------------
+
+==========================================================================================
+5. BLOCKING KEYS: RECALL (share of true pairs caught) vs COST (candidates per S1)    [180s elapsed]
+==========================================================================================
+┌─────────────────────┬───────┬───────┬───────┬───────────────┬─────────────────┬──────────────┐
+│ key                 ┆ all   ┆ US    ┆ India ┆ copy_nonlatin ┆ copy_addr_empty ┆ cands_per_S1 │
+╞═════════════════════╪═══════╪═══════╪═══════╪═══════════════╪═════════════════╪══════════════╡
+│ name_exact          ┆ 25.64 ┆ 30.35 ┆ 18.6  ┆ 0.0           ┆ 31.32           ┆ 11.0         │
+│ skeleton            ┆ 49.55 ┆ 53.03 ┆ 44.33 ┆ 0.0           ┆ 58.58           ┆ 42.5         │
+│ sorted_words        ┆ 51.42 ┆ 55.85 ┆ 44.78 ┆ 0.0           ┆ 60.36           ┆ 43.3         │
+│ first_word          ┆ 76.75 ┆ 85.12 ┆ 64.24 ┆ 3.66          ┆ 95.47           ┆ 5673.4       │
+│ skel_first5         ┆ 79.31 ┆ 88.59 ┆ 65.43 ┆ 2.74          ┆ 92.84           ┆ 5773.7       │
+│ postcode            ┆ 4.64  ┆ 7.6   ┆ 0.22  ┆ 0.2           ┆ 0.0             ┆ 3.0          │
+│ house+first_word    ┆ 52.5  ┆ 61.03 ┆ 39.75 ┆ 2.28          ┆ 0.0             ┆ 17.5         │
+│ postcode+first_word ┆ 3.86  ┆ 6.35  ┆ 0.14  ┆ 0.01          ┆ 0.0             ┆ 0.1          │
+│ address_digits      ┆ 60.28 ┆ 61.81 ┆ 57.99 ┆ 55.81         ┆ 0.0             ┆ 2159.2       │
+│ address_exact       ┆ 8.27  ┆ 8.71  ┆ 7.6   ┆ 7.49          ┆ 0.0             ┆ 0.3          │
+│ ANY of the above    ┆ 93.89 ┆ 98.08 ┆ 87.62 ┆ 58.41         ┆ 95.78           ┆ null         │
+└─────────────────────┴───────┴───────┴───────┴───────────────┴─────────────────┴──────────────┘
+(cost is an upper bound: union cost is not summed because keys overlap)
+
+True pairs caught by NONE of these keys: 467,073 (6.11%)
+┌───────────┬─────┬────────┬───────────────┬─────────────────┬───────────────┐
+│ a_country ┆ src ┆ n      ┆ copy_nonlatin ┆ copy_addr_empty ┆ s1_addr_empty │
+╞═══════════╪═════╪════════╪═══════════════╪═════════════════╪═══════════════╡
+│ India     ┆ S2  ┆ 205924 ┆ 69.92         ┆ 3.04            ┆ 0.0           │
+│ India     ┆ S3  ┆ 173034 ┆ 49.29         ┆ 4.09            ┆ 0.0           │
+│ US        ┆ S2  ┆ 48504  ┆ 0.0           ┆ 0.96            ┆ 0.0           │
+│ US        ┆ S3  ┆ 39611  ┆ 0.0           ┆ 1.09            ┆ 0.0           │
+└───────────┴─────┴────────┴───────────────┴─────────────────┴───────────────┘
+
+Examples of true pairs NO simple key catches (these need smarter blocking):
+  S1 Devkripa Products (India)                | 830, Sector- 21A, Faridabad Faridabad, Faridabad, Hary…
+  S2 M/s devkripa products (india)            | PLOT 26 830, SECTOR- 21A, FARIDABAD FARIDABAD, FARIDAB…
+  ------------------------------------------------------------
+  S1 Arihant Construction Pvt Ltd             | Raigarh, Maharashtra, Suraj Complex Plot-2/21 Sector-3…
+  S3 Dr Arihant Pvt Construction Ltd          | Hn 671 Flat No-c-604, N/A, Panvel, Raigarh, महाराष्ट्र
+  ------------------------------------------------------------
+  S1 Monash Trading Limited                   | S/O Jagarnath Sah, Bhabha Nagar, Bagwanpur, Muzaffarpu…
+  S2 Partners Monash Limited                  | Bihar, S/O JAGARNATH SAH, BHABHA NAGAR, BAGWANPUR, MOT…
+  ------------------------------------------------------------
+  S1 High Foundation Private Limited          | J 17 Panki Industrial Area, Kanpur, Dada Nagar, Kanpur…
+  S2 हाई फाउंडेशन प्राइवेट लिमिटेड            | J 0017 PANKI INDUSTRIAL AREA, KANPUR, KANPUR NAGAR, Ut…
+  ------------------------------------------------------------
+  S1 Maa Services Private Limited             | A6 Nandan Festiva, Maharashtra, Pune, Sr. No 164/1A/1,…
+  S2 माँ सर्विसेज प्राइवेट लिमिटेड            | BLOCK D-06 A6 NANDAN FESTIVA, SR. NO 164/1A/1, PLOT NO…
+  ------------------------------------------------------------
+  S1 Shree Estate Private Limited             | Shop No. 190, 2Nd Floor Raghuleela Megamall, Behind Po…
+  S3 श्री एस्टेट प्राइवेट लिमिटेड             | 90, 2Nd Floor Raghuleela Megamall, Behind Poisar Depot…
+  ------------------------------------------------------------
+  S1 Highland Coalition                       | Artemus, 64 Burch Alford Cemetery Road, KY
+  S2 HI6HLAND COALITION                       | 64-68 BURCH ALFORD CEMETERY RD, ARTEMUS, KY
+  ------------------------------------------------------------
+  S1 Anand Shree Engineering Private Limited  | Qp 11, 3Rd Floor, Pitampura, Delhi, North West Delhi, …
+  S2 आनंद श्री इंजीनियरिंग प्राइवेट लिमिटेड   | 3RD FLOOR, PITAMPURA, DELHI, NORTH WEST DELHI, Delhi, …
+  ------------------------------------------------------------
+  S1 O C & I Electrical, LLC                  | KY, 585 Rockhouse Creek, Elkhorn City
+  S3 ... Tavoflux                             | Elkhorn City, Kentucky, 0585 Rockhouse Creek
+  ------------------------------------------------------------
+  S1 Vardhman Security (India) Limited        | Ajmer, Bearwar Road, Near Hmt, Rajasthan, Ajmer, C/O K…
+  S3 Ectokelo One d/b/a Vardhman Security (I… | C/O Kusum Lata Veer, Bearwar Road, Near Hmt, Ajmer, Ra…
+  ------------------------------------------------------------
+  S1 East Agro Private Limited                | H No. 11-243/14, On Plot 42, Sai Villas, Situated At U…
+  S3 ఈస్ట్ ఆగ్రో ప్రైవేట్ లిమిటెడ్            | K.v.rangareddy, TG, Rangareddy, H No. 11-243/14
+  ------------------------------------------------------------
+  S1 Panchshree Brothers Private Limited      | N-4/229, Irc Village Nayapall, Bhubaneswar, Khordha, O…
+  S3 Sri Panchshree Brothers Private  Limited | N-3/229, Bhubaneswar Hq Region, OD
+  ------------------------------------------------------------
+  S1 Syndicate Pharmaceuticals Private Limit… | N22 Sahvas Apt, Nr Ravinagar School, Ahmadabad City, A…
+  S3 Smt Syndicate  Pharmaceuticals Private … | Block G-903 N22 Sahvas Apt, Nr Ravinagar School, Ahmad…
+  ------------------------------------------------------------
+  S1 Solutions Uttaranchal Bhava Private Lim… | H Mo 78-9-11/11 Near Gowthami School Gandhipuram-3, Da…
+  S2 5OLUTIONSUTTARANCHALBHAVA.COM            | DOOR NO 102 H MO 78-9-11/11 NEAR GOWTHAMI SCHOLO GANDH…
+  ------------------------------------------------------------
+  S1 Home Enterprises (India) Private Limited | House No I-66 Awho Colony, Sec-29, Faridabad, Faridaba…
+  S3 Shri @Homeenterprises                    | House No I-066 Awho Colony, Sec-29, Faridabad, Faridab…
+  ------------------------------------------------------------
+  S1 Banerjee & Brothers Private Limited      | Vnv Enclave Daspur, Orissa, 104, Khordha, Bhubaneswar
+  S3 8anerjee & Limited Private Brothers      | 446 104, Bhubaneswar, Khordha, OD
+  ------------------------------------------------------------
+  S1 New Investment Private Limited           | C/O Badriprasad P. Bagdiya, Badrikripa Vijay Housing S…
+  S3 Sri newinvestment.com                    | C/o Badriprasad P. Bagdiya, Badrikripa Vijay Housing S…
+  ------------------------------------------------------------
+  S1 International Properties Private Limited | Navendu Kumar, H/O Lalita Devi, A 5-Jaiprakash Nagar, …
+  S3 इंटरनेशनल प्रॉपर्टीज प्राइवेट लिमिटेड    | Navendu Kumar, Patna, BR
+  ------------------------------------------------------------
+  S1 Victoria Cen Pvt Ltd                     | Varanasi, Maniyaripur Darekhu, Varanasi, Uttar Pradesh
+  S2 Smt Victoria Cen Pvt  Ltd                | Uttar Pradesh, MANIYARIPUR DAREKHU, VARANASI
+  ------------------------------------------------------------
+  S1 Minal Academy Private Limited            | C/O Shrivanbha K Sheth A., Manibhadra App. Ambawadi, A…
+  S2 Dr *** Minal Academy Private Ltd         | Gujarat, MANIBHADRA APP. AMBAWADI, C/O SHRIVANBHA K SH…
+  ------------------------------------------------------------
+  S1 Digital Agro Private Limited             | A/401, Saideep Apartmant, Nr. Vakratunda, Thane, Mahar…
+  S2 डिजिटल एग्रो प्राइवेट लिमिटेड            | Maharashtra, NULL, THANE, A/B3/401
+  ------------------------------------------------------------
+  S1 Tulip Trading Private Limited            | 9/10 Navsaibaba Apt 30 Kasar Hatt Opp Ramwa Di, Kalyan…
+  S2 Dr tulip trading private limited         | 8/10 NAVSAIBABA APT 30 KASAR HATT OPP RAMWA DI, KALYAN…
+  ------------------------------------------------------------
+  S1 Pgp International School                 | A-1504, Exotica Elegance Ahinsa Khand-2, Indirapuram, …
+  S3 School Pgp Center                        | H.no 328 A-1504, Ghaziabad, UP
+  ------------------------------------------------------------
+  S1 South Infotech Private Limited           | No.228/236/236A, Ketaganahalli Road, Ramanagara, Raman…
+  S2 ಸೌತ್ ಇನ್‌ಫೋಟೆಕ್ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್        | NO 28/236/236A, KETAGANAHALLI ROAD, RAMANAGARA, RAMANA…
+  ------------------------------------------------------------
+  S1 Orthopedic Center Inc                    | 1256 71, Unit B2, Smithville, TX
+  S2 Orth0pedic Inc Partners                  | 1256  71, PMB 8944, SMITHVILLE, TX
+  ------------------------------------------------------------
+
+==========================================================================================
+6. VALIDATION REALISM: CHAIN DENSITY IN FULL TRAIN vs A 150k SAMPLE (what v9 used)    [354s elapsed]
+==========================================================================================
+┌─────────┬─────────┬─────────────────────────────────┬────────────────────────────┬───────────────────┐
+│ country ┆ rows    ┆ skeleton_shared_with_another_S1 ┆ skeleton_shared_with_5plus ┆ data              │
+╞═════════╪═════════╪═════════════════════════════════╪════════════════════════════╪═══════════════════╡
+│ India   ┆ 883188  ┆ 53.71                           ┆ 36.13                      ┆ train_full        │
+│ US      ┆ 1323633 ┆ 46.32                           ┆ 22.5                       ┆ train_full        │
+│ India   ┆ 59918   ┆ 34.84                           ┆ 10.53                      ┆ train_150k_sample │
+│ US      ┆ 90082   ┆ 21.25                           ┆ 9.37                       ┆ train_150k_sample │
+└─────────┴─────────┴─────────────────────────────────┴────────────────────────────┴───────────────────┘
+If the full data has many more shared names than the 150k sample, v9's validation was easier than the test.
+
+==========================================================================================
+7. TEST SET (incl. FRANCE, which has no training labels)    [371s elapsed]
+==========================================================================================
+test S1 rows: 1,732,544   S2+S3 rows: 9,969,589
+┌─────────┬─────────┬────────────────┬────────────────┬───────────────────┬──────────────────┬──────────────────┬──────────────┬──────────────┬─────────┐
+│ country ┆ rows    ┆ name_empty_pct ┆ addr_empty_pct ┆ name_nonlatin_pct ┆ has_postcode_pct ┆ has_house_no_pct ┆ avg_name_len ┆ avg_addr_len ┆ file    │
+╞═════════╪═════════╪════════════════╪════════════════╪═══════════════════╪══════════════════╪══════════════════╪══════════════╪══════════════╪═════════╡
+│ France  ┆ 259452  ┆ 0.0            ┆ 0.0            ┆ 0.0               ┆ 0.4              ┆ 99.58            ┆ 19.4         ┆ 50.1         ┆ test_S1 │
+│ India   ┆ 809986  ┆ 0.0            ┆ 0.0            ┆ 0.0               ┆ 0.26             ┆ 91.27            ┆ 26.4         ┆ 77.7         ┆ test_S1 │
+│ US      ┆ 663106  ┆ 0.0            ┆ 0.0            ┆ 0.0               ┆ 10.94            ┆ 100.0            ┆ 22.5         ┆ 35.0         ┆ test_S1 │
+│ France  ┆ 703378  ┆ 0.0            ┆ 3.06           ┆ 0.0               ┆ 0.51             ┆ 93.15            ┆ 21.1         ┆ 39.5         ┆ test_S2 │
+│ India   ┆ 2312565 ┆ 0.0            ┆ 2.28           ┆ 23.64             ┆ 1.04             ┆ 93.03            ┆ 28.3         ┆ 68.7         ┆ test_S2 │
+│ US      ┆ 1871330 ┆ 0.0            ┆ 2.94           ┆ 0.0               ┆ 11.76            ┆ 92.05            ┆ 24.3         ┆ 31.8         ┆ test_S2 │
+│ France  ┆ 731615  ┆ 0.0            ┆ 2.94           ┆ 0.0               ┆ 0.53             ┆ 93.38            ┆ 21.1         ┆ 40.0         ┆ test_S3 │
+│ India   ┆ 2405000 ┆ 0.0            ┆ 2.46           ┆ 13.33             ┆ 0.96             ┆ 91.88            ┆ 27.9         ┆ 59.4         ┆ test_S3 │
+│ US      ┆ 1945701 ┆ 0.0            ┆ 2.84           ┆ 0.0               ┆ 11.78            ┆ 92.92            ┆ 24.6         ┆ 38.8         ┆ test_S3 │
+└─────────┴─────────┴────────────────┴────────────────┴───────────────────┴──────────────────┴──────────────────┴──────────────┴──────────────┴─────────┘
+
+Copies (S2+S3 rows) per S1 row, train vs test:
+┌─────────┬─────────┬─────────┬───────────────┬───────┐
+│ country ┆ copies  ┆ s1      ┆ copies_per_S1 ┆ data  │
+╞═════════╪═════════╪═════════╪═══════════════╪═══════╡
+│ France  ┆ 1434993 ┆ 259452  ┆ 5.531         ┆ test  │
+│ India   ┆ 4717565 ┆ 809986  ┆ 5.824         ┆ test  │
+│ India   ┆ 4133346 ┆ 883188  ┆ 4.68          ┆ train │
+│ US      ┆ 3817031 ┆ 663106  ┆ 5.756         ┆ test  │
+│ US      ┆ 6186873 ┆ 1323633 ┆ 4.674         ┆ train │
+└─────────┴─────────┴─────────┴───────────────┴───────┘
+
+Chain density, train vs test:
+┌─────────┬─────────┬─────────────────────────────────┬────────────────────────────┬────────────┐
+│ country ┆ rows    ┆ skeleton_shared_with_another_S1 ┆ skeleton_shared_with_5plus ┆ data       │
+╞═════════╪═════════╪═════════════════════════════════╪════════════════════════════╪════════════╡
+│ France  ┆ 259452  ┆ 49.68                           ┆ 28.02                      ┆ test_full  │
+│ India   ┆ 809986  ┆ 52.98                           ┆ 35.67                      ┆ test_full  │
+│ India   ┆ 883188  ┆ 53.71                           ┆ 36.13                      ┆ train_full │
+│ US      ┆ 663106  ┆ 38.6                            ┆ 18.64                      ┆ test_full  │
+│ US      ┆ 1323633 ┆ 46.32                           ┆ 22.5                       ┆ train_full │
+└─────────┴─────────┴─────────────────────────────────┴────────────────────────────┴────────────┘
+
+Simple-key cost on TEST (candidates per S1):
+┌─────────────────────┬─────────┬──────────────┐
+│ key                 ┆ country ┆ cands_per_S1 │
+╞═════════════════════╪═════════╪══════════════╡
+│ address_digits      ┆ France  ┆ 15360.5      │
+│ address_digits      ┆ India   ┆ 3517.9       │
+│ address_digits      ┆ US      ┆ 921.0        │
+│ address_exact       ┆ France  ┆ 0.7          │
+│ address_exact       ┆ India   ┆ 0.3          │
+│ address_exact       ┆ US      ┆ 0.3          │
+│ first_word          ┆ France  ┆ 7300.0       │
+│ first_word          ┆ India   ┆ 4751.5       │
+│ first_word          ┆ US      ┆ 4202.6       │
+│ house+first_word    ┆ France  ┆ 85.2         │
+│ house+first_word    ┆ India   ┆ 41.5         │
+│ house+first_word    ┆ US      ┆ 3.8          │
+│ name_exact          ┆ France  ┆ 11.6         │
+│ name_exact          ┆ India   ┆ 4.6          │
+│ name_exact          ┆ US      ┆ 8.6          │
+│ postcode            ┆ France  ┆ 0.6          │
+│ postcode            ┆ India   ┆ 0.0          │
+│ postcode            ┆ US      ┆ 3.2          │
+│ postcode+first_word ┆ France  ┆ 0.0          │
+│ postcode+first_word ┆ India   ┆ 0.0          │
+│ postcode+first_word ┆ US      ┆ 0.2          │
+│ skel_first5         ┆ France  ┆ 6984.4       │
+│ skel_first5         ┆ India   ┆ 4163.1       │
+│ skel_first5         ┆ US      ┆ 4471.8       │
+│ skeleton            ┆ France  ┆ 57.8         │
+│ skeleton            ┆ India   ┆ 25.8         │
+│ skeleton            ┆ US      ┆ 32.8         │
+│ sorted_words        ┆ France  ┆ 60.7         │
+│ sorted_words        ┆ India   ┆ 25.9         │
+│ sorted_words        ┆ US      ┆ 33.7         │
+└─────────────────────┴─────────┴──────────────┘
+
+Most common name words in France S1 (shows legal forms / filler words to handle):
+  sarl(73486), sas(52278), club(22673), france(20793), de(17859), eurl(16980), ecole(15668), and(15456), amicale(14389), comite(13832), sa(12767), maison(10839), du(10728), sasu(10721), centre(10519), union(8630), sci(8360), sportive(8234), des(7835), college(7059), amis(6915), primaire(6716), federation(6670), pharmacie(5962), cie(5680), sante(5623), saint(5611), etablissements(5391), la(5379), parents(5319), ets(5307), bordeaux(5169), freres(5128), lycee(5097), fils(5095), maternelle(4981), nantes(4465), sainte(4338), lille(4204), ei(4204)
+Most common address words in France S1:
+  de(257496), rue(170819), la(115932), france(102319), hauts(101717), nouvelle(85311), aquitaine(85268), loire(72836), pays(72812), bordeaux(43634), nantes(37624), lille(34931), du(34709), des(31485), avenue(30987), saint(26280), tourcoing(18284), dunkerque(17582), roubaix(16827), calais(15967), nazaire(13864), pessac(12837), allee(12038), buch(11392), teste(11381), bis(11010), merignac(10350), cap(9669), ferret(9535), boulevard(9310), lege(8102), pornic(7845), l(7769), d(7501), jean(7281), herblain(7011), baule(6962), escoublac(6957), impasse(5132), route(4428)
+
+Random France S1 records:
+  Commercants Club SA                           | 33 Avenue de Bellevue Pyla, La Teste-de-Buch, Nouvelle-Aquitaine
+  Club du 4l                                    | 19 Allée Raymond-Jean Dupouy, Nouvelle-Aquitaine, Bordeaux
+  Lycée Reseau                                  | 262 Boulevard du Massacre, Saint-Herblain, Pays de la Loire
+  Scanner (France) Musique SARL                 | Pays de la Loire, Saint-Nazaire, 36 Boulevard Jean De Neyman
+  Little Culture                                | 32 Rue du Petit Goave, Bordeaux, Nouvelle-Aquitaine
+  XKC Conseil SAS                               | 167 Rue Lacroix, Roubaix, Hauts-de-France
+  Nantes Médico SAS                             | 5 RUE Francis de Pressense, Nantes, Pays de la Loire
+  Maison Ptits EURL                             | 33 Square de la Croix du Sud, Bordeaux, Nouvelle-Aquitaine
+  Comité de Boutique                            | Hauts-de-France, 12 Boulevard de la Liberté, Lille
+  IH Union                                      | 11 Rue de Tournai, Tourcoing, Hauts-de-France
+
+Random France S2 records:
+  Victor Institut EI                            | N°53 RUE PARMENTIER, NANTES, Loire-Atlantique
+  KE                                            | Hauts-de-France, Dunkerque, NO 53 RUE JULES FERRY
+  Team Conseil S.A.S.                           | 
+  Clinique du Communale Groupe                  | 94 RUE DE LA VIGNE, ROUBAIX, Hauts-de-France
+  Cyclisme Foi Élgémaename Développement  SARL  | Gironde, PESSAC, 13 RUE DU PROFESSEUR ESCLANGON
+  Organisme Ads  SASU                           | # 8 RUE ALFRED DE VIGNY, ST-NAZAIRE, Pays de la Loire
+  Maison Jâlle SAS                              | 36 RUE MAURICE RAUEL, Nord, LILLE
+  École primaire Saint Georges France           | 33 RUE DES VIVANTS, BORDEAUX, Gironde
+  La Baule-Escoublac & Associés                 | 1T AVE DU PONDY, LA BAULE-ESCOUBLAC
+  EHPAD  Mode                                   | 43 R. PIERRE LÉOSTIC, DUNKERQUE, Nord
+
+Random France S3 records:
+  Eglise (Frnce) Centre SASU                    | 38 Bd. Jean Mermoz, Saint-nazaire, Loire-Atlantique
+  Rural Amicale S.A.R.L.                        | Pays de la Loire, 1 Bis Chemin Du Piccot, Nantes
+  Departementale SARL Services                  | 40B Av. Du Général De Gaulle, La Teste-de-buch, Gironde
+  Ecole De La Boccia Et Fils                    | 34 Av. Pasteur, La Teste-de-buch, Nouvelle-Aquitaine
+  Association De Manoir (SARL)                  | 38 Rue Winston Churchill, Lille, Nord
+  École maternelle Luen Développement           | 42 Rue De La Garnne, Bordeaux
+  Bordeaux Amicale SASU                         | Bordeaux, #41 Cour2 Du Chapeau Rouge, Nouvelle-Aquitaine
+  Defi Loisirs SAS                              | Rue Du Landreau, Nantes, Pays de la Loire
+  Keep-Club SARL                                | 10 B Ave Ellen Macarthur, La Baule Escoublac, Loire-Atlantique
+  Test +  Fils                                  | R De Constantne, Tourcoing
+
+==========================================================================================
+DONE    [481s elapsed]
+==========================================================================================
+Total time: 8.0 minutes

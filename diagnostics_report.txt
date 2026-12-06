@@ -1,0 +1,258 @@
+
+==========================================================================================
+0. FILES FOUND    [0s elapsed]
+==========================================================================================
+polars version: 1.35.2
+  train_source1            210.1 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_source1.tsv
+  train_source2            489.3 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_source2.tsv
+  train_source3            503.7 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_source3.tsv
+  train_ground_truth       127.0 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/train/train_ground_truth.tsv
+  test_source1             175.0 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test/test_source1.tsv
+  test_source2             509.5 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test/test_source2.tsv
+  test_source3             506.0 MB   /kaggle/input/datasets/jatinnd/er-challenge-data/student_resource/dataset/test/test_source3.tsv
+
+==========================================================================================
+1. TRAINING DATA: SIZE, COUNTRIES, EMPTY FIELDS, SCRIPTS    [0s elapsed]
+==========================================================================================
+train S1 rows: 2,206,821   S2 rows: 5,034,616   S3 rows: 5,285,603
+┌─────────┬─────────┬────────────────┬────────────────┬───────────────────┬──────────────────┬──────────────────┬──────────────┬──────────────┬──────────┐
+│ country ┆ rows    ┆ name_empty_pct ┆ addr_empty_pct ┆ name_nonlatin_pct ┆ has_postcode_pct ┆ has_house_no_pct ┆ avg_name_len ┆ avg_addr_len ┆ file     │
+╞═════════╪═════════╪════════════════╪════════════════╪═══════════════════╪══════════════════╪══════════════════╪══════════════╪══════════════╪══════════╡
+│ India   ┆ 883188  ┆ 0.0            ┆ 0.0            ┆ 0.0               ┆ 0.27             ┆ 91.28            ┆ 26.4         ┆ 77.7         ┆ train_S1 │
+│ US      ┆ 1323633 ┆ 0.0            ┆ 0.0            ┆ 0.0               ┆ 10.95            ┆ 100.0            ┆ 22.5         ┆ 35.0         ┆ train_S1 │
+│ India   ┆ 2017799 ┆ 0.0            ┆ 2.87           ┆ 23.51             ┆ 1.07             ┆ 91.32            ┆ 27.4         ┆ 68.2         ┆ train_S2 │
+│ US      ┆ 3016817 ┆ 0.0            ┆ 3.68           ┆ 0.0               ┆ 11.52            ┆ 90.2             ┆ 23.6         ┆ 31.5         ┆ train_S2 │
+│ India   ┆ 2115547 ┆ 0.0            ┆ 3.07           ┆ 13.17             ┆ 1.0              ┆ 90.06            ┆ 27.0         ┆ 59.1         ┆ train_S3 │
+│ US      ┆ 3170056 ┆ 0.0            ┆ 3.5            ┆ 0.0               ┆ 11.5             ┆ 91.3             ┆ 24.0         ┆ 38.4         ┆ train_S3 │
+└─────────┴─────────┴────────────────┴────────────────┴───────────────────┴──────────────────┴──────────────────┴──────────────┴──────────────┴──────────┘
+
+Non-Latin scripts in S2/S3 names (% of rows):
+┌─────┬─────────┬────────────┬─────────┬───────┬────────┬─────────┬───────────┬──────────┬──────────┬───────┬────────┬──────────┬─────┬───────┐
+│ src ┆ country ┆ Devanagari ┆ Bengali ┆ Tamil ┆ Telugu ┆ Kannada ┆ Malayalam ┆ Gujarati ┆ Gurmukhi ┆ Oriya ┆ Arabic ┆ Cyrillic ┆ Han ┆ Greek │
+╞═════╪═════════╪════════════╪═════════╪═══════╪════════╪═════════╪═══════════╪══════════╪══════════╪═══════╪════════╪══════════╪═════╪═══════╡
+│ S2  ┆ India   ┆ 13.35      ┆ 1.52    ┆ 1.67  ┆ 1.95   ┆ 1.84    ┆ 0.93      ┆ 1.53     ┆ 0.33     ┆ 0.37  ┆ 0.0    ┆ 0.0      ┆ 0.0 ┆ 0.0   │
+│ S2  ┆ US      ┆ 0.0        ┆ 0.0     ┆ 0.0   ┆ 0.0    ┆ 0.0     ┆ 0.0       ┆ 0.0      ┆ 0.0      ┆ 0.0   ┆ 0.0    ┆ 0.0      ┆ 0.0 ┆ 0.0   │
+│ S3  ┆ India   ┆ 7.47       ┆ 0.86    ┆ 0.94  ┆ 1.09   ┆ 1.04    ┆ 0.53      ┆ 0.85     ┆ 0.19     ┆ 0.2   ┆ 0.0    ┆ 0.0      ┆ 0.0 ┆ 0.0   │
+│ S3  ┆ US      ┆ 0.0        ┆ 0.0     ┆ 0.0   ┆ 0.0    ┆ 0.0     ┆ 0.0       ┆ 0.0      ┆ 0.0      ┆ 0.0   ┆ 0.0    ┆ 0.0      ┆ 0.0 ┆ 0.0   │
+└─────┴─────────┴────────────┴─────────┴───────┴────────┴─────────┴───────────┴──────────┴──────────┴───────┴────────┴──────────┴─────┴───────┘
+
+==========================================================================================
+2. GROUND TRUTH STRUCTURE    [74s elapsed]
+==========================================================================================
+ground-truth rows: 2,206,821   (S1 rows: 2,206,821)
+true pairs: 7,638,365   mean matches per S1: 3.461
+S2/S3 ids matched to MORE than one S1: 0
+
+Matches per S1 business, by country (% of businesses):
+┌─────────┬────┬────────┬───────┐
+│ country ┆ n  ┆ len    ┆ pct   │
+╞═════════╪════╪════════╪═══════╡
+│ India   ┆ 0  ┆ 49351  ┆ 5.59  │
+│ India   ┆ 1  ┆ 47468  ┆ 5.37  │
+│ India   ┆ 2  ┆ 149927 ┆ 16.98 │
+│ India   ┆ 3  ┆ 211965 ┆ 24.0  │
+│ India   ┆ 4  ┆ 193669 ┆ 21.93 │
+│ India   ┆ 5  ┆ 129339 ┆ 14.64 │
+│ India   ┆ 6  ┆ 66462  ┆ 7.53  │
+│ India   ┆ 7  ┆ 25669  ┆ 2.91  │
+│ India   ┆ 8  ┆ 7463   ┆ 0.85  │
+│ India   ┆ 9  ┆ 1671   ┆ 0.19  │
+│ India   ┆ 10 ┆ 204    ┆ 0.02  │
+│ US      ┆ 0  ┆ 73896  ┆ 5.58  │
+│ US      ┆ 1  ┆ 71689  ┆ 5.42  │
+│ US      ┆ 2  ┆ 225285 ┆ 17.02 │
+│ US      ┆ 3  ┆ 318876 ┆ 24.09 │
+│ US      ┆ 4  ┆ 290446 ┆ 21.94 │
+│ US      ┆ 5  ┆ 192618 ┆ 14.55 │
+│ US      ┆ 6  ┆ 98406  ┆ 7.43  │
+│ US      ┆ 7  ┆ 38299  ┆ 2.89  │
+│ US      ┆ 8  ┆ 11217  ┆ 0.85  │
+│ US      ┆ 9  ┆ 2534   ┆ 0.19  │
+│ US      ┆ 10 ┆ 367    ┆ 0.03  │
+└─────────┴────┴────────┴───────┘
+
+Most common (S2 count, S3 count) combinations per S1:
+┌────┬────┬────────┬───────┐
+│ n2 ┆ n3 ┆ len    ┆ pct   │
+╞════╪════╪════════╪═══════╡
+│ 1  ┆ 1  ┆ 269681 ┆ 12.22 │
+│ 1  ┆ 2  ┆ 251224 ┆ 11.38 │
+│ 2  ┆ 1  ┆ 223054 ┆ 10.11 │
+│ 2  ┆ 2  ┆ 208159 ┆ 9.43  │
+│ 1  ┆ 3  ┆ 140393 ┆ 6.36  │
+│ 0  ┆ 0  ┆ 123247 ┆ 5.58  │
+│ 2  ┆ 3  ┆ 116076 ┆ 5.26  │
+│ 3  ┆ 1  ┆ 114405 ┆ 5.18  │
+│ 3  ┆ 2  ┆ 105817 ┆ 4.79  │
+│ 0  ┆ 1  ┆ 60407  ┆ 2.74  │
+│ 3  ┆ 3  ┆ 59427  ┆ 2.69  │
+│ 1  ┆ 0  ┆ 58750  ┆ 2.66  │
+│ 0  ┆ 2  ┆ 57041  ┆ 2.58  │
+│ 1  ┆ 4  ┆ 54575  ┆ 2.47  │
+│ 2  ┆ 0  ┆ 48490  ┆ 2.2   │
+└────┴────┴────────┴───────┘
+
+Share of S2/S3 records that match SOME S1 (the rest are pure distractors):
+┌─────┬─────────┬─────────┬─────────────┐
+│ src ┆ country ┆ rows    ┆ matched_pct │
+╞═════╪═════════╪═════════╪═════════════╡
+│ S2  ┆ India   ┆ 2017799 ┆ 73.37       │
+│ S2  ┆ US      ┆ 3016817 ┆ 73.36       │
+│ S3  ┆ India   ┆ 2115547 ┆ 74.65       │
+│ S3  ┆ US      ┆ 3170056 ┆ 74.62       │
+└─────┴─────────┴─────────┴─────────────┘
+
+==========================================================================================
+3. TRUE PAIRS: WHAT KIND OF NOISE CONNECTS A COPY TO ITS S1 RECORD    [81s elapsed]
+==========================================================================================
+true pairs joined to both records: 7,638,365 of 7,638,365
+┌───────────┬─────┬─────────┬────────────────┬─────────────────┬────────────────┬──────────────────┬───────────────┬─────────────────┬───────────────┬──────────────────────────────┬────────────────────┬─────────────────────────┐
+│ a_country ┆ src ┆ pairs   ┆ name_raw_equal ┆ name_norm_equal ┆ skeleton_equal ┆ first_word_equal ┆ copy_nonlatin ┆ copy_addr_empty ┆ s1_addr_empty ┆ addr_equal_when_both_present ┆ same_country_label ┆ copy_name_is_web_domain │
+╞═══════════╪═════╪═════════╪════════════════╪═════════════════╪════════════════╪══════════════════╪═══════════════╪═════════════════╪═══════════════╪══════════════════════════════╪════════════════════╪═════════════════════════╡
+│ India     ┆ S2  ┆ 1480545 ┆ 2.67           ┆ 17.31           ┆ 43.44          ┆ 61.89            ┆ 23.26         ┆ 3.83            ┆ 0.0           ┆ 11.7                         ┆ 100.0              ┆ 4.41                    │
+│ India     ┆ S3  ┆ 1579298 ┆ 2.75           ┆ 19.81           ┆ 45.17          ┆ 66.45            ┆ 13.09         ┆ 4.02            ┆ 0.0           ┆ 4.34                         ┆ 100.0              ┆ 4.64                    │
+│ US        ┆ S2  ┆ 2213074 ┆ 6.1            ┆ 30.35           ┆ 54.88          ┆ 87.5             ┆ 0.0           ┆ 4.9             ┆ 0.0           ┆ 13.98                        ┆ 100.0              ┆ 5.69                    │
+│ US        ┆ S3  ┆ 2365448 ┆ 5.75           ┆ 30.34           ┆ 51.31          ┆ 82.89            ┆ 0.0           ┆ 4.58            ┆ 0.0           ┆ 4.64                         ┆ 100.0              ┆ 5.37                    │
+└───────────┴─────┴─────────┴────────────────┴─────────────────┴────────────────┴──────────────────┴───────────────┴─────────────────┴───────────────┴──────────────────────────────┴────────────────────┴─────────────────────────┘
+
+Address numbers on true pairs (only where BOTH records have the part):
+┌───────────┬─────┬────────────────┬──────────────────┬─────────────┬──────────────────┐
+│ a_country ┆ src ┆ postcode_equal ┆ postcode_dropped ┆ house_equal ┆ all_digits_equal │
+╞═══════════╪═════╪════════════════╪══════════════════╪═════════════╪══════════════════╡
+│ India     ┆ S2  ┆ 98.37          ┆ 13.08            ┆ 72.69       ┆ 69.46            │
+│ India     ┆ S3  ┆ 98.66          ┆ 17.88            ┆ 73.56       ┆ 65.06            │
+│ US        ┆ S2  ┆ 89.62          ┆ 23.79            ┆ 83.12       ┆ 65.46            │
+│ US        ┆ S3  ┆ 90.47          ┆ 22.0             ┆ 82.85       ┆ 74.91            │
+└───────────┴─────┴────────────────┴──────────────────┴─────────────┴──────────────────┘
+
+How many S1 businesses share the true S1 record's name skeleton ('chains'), % of true pairs:
+┌───────────┬───────┬─────────┬───────┐
+│ a_country ┆ chain ┆ len     ┆ pct   │
+╞═══════════╪═══════╪═════════╪═══════╡
+│ India     ┆ 1     ┆ 1416144 ┆ 46.28 │
+│ India     ┆ 2     ┆ 264572  ┆ 8.65  │
+│ India     ┆ 3     ┆ 138161  ┆ 4.52  │
+│ India     ┆ 4     ┆ 82290   ┆ 2.69  │
+│ India     ┆ 5     ┆ 53745   ┆ 1.76  │
+│ India     ┆ 6+    ┆ 1104931 ┆ 36.11 │
+│ US        ┆ 1     ┆ 2460911 ┆ 53.75 │
+│ US        ┆ 2     ┆ 499964  ┆ 10.92 │
+│ US        ┆ 3     ┆ 295805  ┆ 6.46  │
+│ US        ┆ 4     ┆ 183553  ┆ 4.01  │
+│ US        ┆ 5     ┆ 112013  ┆ 2.45  │
+│ US        ┆ 6+    ┆ 1026276 ┆ 22.42 │
+└───────────┴───────┴─────────┴───────┘
+
+Random true pairs — India:
+  S1 Downtown Foundation Co                   | B-303, Jyoti Super Gardenia Ahinsa Khand-Ii, Indirapur…
+  S2 dówntownfoundation.com                   | B-303, JYOTI SUPER GARDENIA AHINSA KHAND-II, INDIRAPUR…
+  ------------------------------------------------------------
+  S1 YAY Producer Pvt. Ltd.                   | 19/1, Temkar Street, Mumbai, Mumbai City, Maharashtra
+  S2 YAY Producer Pvt. Limited                | D/19/1, TEMKAR STREET, MUMBAI, महाराष्ट्र
+  ------------------------------------------------------------
+  S1 Agile Chits Private Limited              | Sharayu Harmony, S. No. 104/3 Pune Benglore Highway, N…
+  S3 Agile Private Limited Partners           | No 78 Sharayu Harmony, Pune, Nande, महाराष्ट्र
+  ------------------------------------------------------------
+  S1 Baba Business Private Limited            | #004, 1St Block, Koramangala, Bangalore South, Bangalo…
+  S2 ಬಾಬಾ ಬಿಸಿನೆಸ್ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್          | #004, 1ST BLOCK, KORAMANGALA, BANGALORE SOUTH, Karnata…
+  ------------------------------------------------------------
+  S1 Samarth Estates                          | Sr. No 196, Galli No.8, Sanket Vihar, Phursungi, Havel…
+  S3 M/s samarthestates.com                   | No 544 Sr. No 196, Galli No.8, Sanket Vihar, Phursungi…
+  ------------------------------------------------------------
+  S1 Kshitij Overseas Private Limited         | Second Floor Ndse, Part-Ii, New Delhi, South Delhi, A-…
+  S2 Kshitij Ooecaes Private (Limited)        | BLOCK A-420 A-41, SECOND FLOOR NDSE, PART-II, NEW DELH…
+  ------------------------------------------------------------
+  S1 Phulwari Property LLP                    | Phulwari, Road No-6B, Rajeev Nagar, C/O- Ranju Singh, …
+  S3 Phulwari Próperty LLP                    | C/o- Ranju Singh, Road No-6b, Rajeev Nagar, Phulwari, …
+  ------------------------------------------------------------
+  S1 Star Energy Limited                      | Delhi, South Delhi, Newdelhi, Ground Floor Greater Kai…
+  S2 स्टार एनर्जी लिमिटेड                     | M-8, GROUND FLOOR GREATER KAILASH - I, NEWDELHI, SOUTH…
+  ------------------------------------------------------------
+  S1 Ujjam Veritas Private Limited            | Off N.T1, Super Mall, Sn69/, 1A/1C, Salunke Vihar Road…
+  S3 Ujjam Veritas Limited Service            | 
+  ------------------------------------------------------------
+  S1 Sv Finances Ltd                          | C/O Laxmi Narayan Mishra Tilhapur, Kaushambhi, Kausham…
+  S2 M/s >> SV FINANCES LTD                   | उत्तर प्रदेश, KAUSHAMBHI, KAUSHAMBI, PLOT 461 C/O LAXM…
+  ------------------------------------------------------------
+  S1 Systems Helios (bombay) Limited          | A-5, Delhi, South West Delhi, Saraswati House, Naraina…
+  S2 SYSTEMS HELIOS (BOMBAY) [LTD]            | A-5/3, SARASWATI HOUSE, NARAINA INDUSTRIAL AREA, PHASE…
+  ------------------------------------------------------------
+  S1 Surya Star Infotech Private Limited      | Survey No.769/2 And 797, Dhar, Kachhibadoda, Badnawar,…
+  S2 Surya Star Infotech Private              | NO 769/2 AND 797, KACHHIBADODA, BADNAWAR, Madhya Prade…
+  ------------------------------------------------------------
+  S1 Smart Business Limited                   | C/O Ravinder Yadav, Azamgarh, Katghar Samjer Rarmi, Ut…
+  S3 स्मार्ट बिजनेस लिमिटेड                   | C/o Ravinder Yadav, Azamgarh, उत्तर प्रदेश
+  ------------------------------------------------------------
+  S1 Perfect Tours Private Limited            | D-28, Shilp Banglow Nr. Mann Park, Wo Road, Vadodara, …
+  S2 Perfect Tours Private Ltd                | D-##28, SHILP BANGLOW NR. MANN PARK, WO ROAD, VADODARA…
+  ------------------------------------------------------------
+
+Random true pairs — US:
+  S1 Arts Society Inc                         | 128 Pearl Street, Salisbury, NC
+  S2 arts society [inc]                       | 128- PEARL ST, SALISBURY, NC
+  ------------------------------------------------------------
+  S1 Ear Nose & Throat Beacon Partners LLC    | Unit APT 117, 1085 Carding Machine Road, TN, Loudon
+  S2 Ear Nose & Throat Beacon                 | 01085 CARDING MACHINE ROAD, LOUDON, TN
+  ------------------------------------------------------------
+  S1 Chiropractic Care Associates             | 2743 Tulip Street, Eugene, OR
+  S3 Rizaxyloio dba Chiropractic Care Associ… | 2743 Tulip Street, Eugene, OR
+  ------------------------------------------------------------
+  S1 Little Cafe                              | Chicago, 2103 Long Avenue, IL
+  S2 little cafe                              | 2103 LONG AVE, CHICAGO, IL
+  ------------------------------------------------------------
+  S1 LH Select Mobility LLC                   | 137 Palentown Road, Rochester, NY
+  S3 LH Silect Mobility ((LLC))               | 137 Palentown Road, Kerhonkson, New York
+  ------------------------------------------------------------
+  S1 Herrera & Ramirez Inc                    | 1699 Main Street, Roseburg, OR
+  S2 Herrera Inc Ramirez &                    | OR, ROSEBURG, 1699. MAIN ST
+  ------------------------------------------------------------
+  S1 SK Green Publishing LLC                  | 313 Maria Court, Minooka, IL
+  S3 SK-Green Publishing LLC                  | 313 Maria Court, Minooka, Illinois
+  ------------------------------------------------------------
+  S1 Allina's Deli                            | 99 Amherst Street, Unit Apartment 3, Buffalo, NY
+  S2 Allina'S Deli                            | ##99 AMHERST ST, BUFFALO, NY
+  ------------------------------------------------------------
+  S1 Main Street Cleaning Service!            | 141 Warren Avenue, Unit 2, Boston, MA
+  S3 Main Sbeet Cleaning Service!             | #141 Warren Avenue, Unit 2, Boston, Massachusetts
+  ------------------------------------------------------------
+  S1 Citadel, Inc                             | 1597 Western Avenue, Chillicothe, OH
+  S2 (INC) CIADEL,                            | 1597 WESTERN AVE, CHILLICOTHE, OH
+  ------------------------------------------------------------
+  S1 Smart Steel LLC                          | 3211 Latrobe Lane, Katy, TX
+  S2 Smart St (LLC)                           | LATROBE LN, KATY, TX
+  ------------------------------------------------------------
+  S1 Denning Credit LLC                       | 11101 Peck Road, Spokane, WA
+  S2 Denning Credit                           | 11101 PECK ROAD, SPOKANE CITY, WA
+  ------------------------------------------------------------
+  S1 Campos Endocrinology                     | Houma, 2119 Bayou Black Drive, LA
+  S3 Campos Endocrinology                     | 2119 Bayou Black Drive, Houmma, Louisiana
+  ------------------------------------------------------------
+  S1 Rowe Lara Apex European LLC              | 92 Johnson Street, Unit 1, Springfield, MA
+  S2 ROWE LLC APEX EUROPEAN LARA              | MA, SPRINGFIELD, 92 JOHNSON STREET
+  ------------------------------------------------------------
+
+True pairs where the copy's name is in a non-Latin script:
+  S1 Balaji International Private Limited     | 37, Sri Balaji Icon City, Near Kondayapalem, Nellore, …
+  S2 బాలాజీ ఇంటర్నేషనల్ ప్రైవేట్ లిమిటెడ్     | Andhra Pradesh, NELLORE, DOOR NO #772 37, SRI POTTI SR…
+  ------------------------------------------------------------
+  S1 One Exports Private Limited              | Sy.No.283/283A, Hothur Estates, Nh-63, Hospet Road, Ve…
+  S3 ಒನ್ ಎಕ್ಸ್‌ಪೋರ್ಟ್ಸ್ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್     | Sy.no.283/283a, Hothur Estates, Nh-63, Hospet Road, Be…
+  ------------------------------------------------------------
+  S1 First Foods Private Limited              | 4Th Floor, Abc Complex, 20 Veer Savarkar Block, Shakar…
+  S3 फर्स्ट Foods Private Limited             | Block D-801 Office No. 411, 4Th Floor, Abc Complex, 20…
+  ------------------------------------------------------------
+  S1 Al Management Private Limited            | Bldg B Rajani 938 Model Colony Shivajinagar, Pune, Mah…
+  S3 अल मैनेजमेंट प्राइवेट लिमिटेड            | Bldg B Rajani 938 Model Colony Shivajinagar, Pune, MH
+  ------------------------------------------------------------
+  S1 Krishna Logistics Private Limited        | H-9/3 Malviya Nagar, New Delhi, South Delhi, Delhi
+  S3 Krishna लॉजिस्टिक्स प्राइवेट लिमिटेड     | H-9/3 Malviya Nagar, New Delhi, South Delhi, DL
+  ------------------------------------------------------------
+  S1 Prime Industries Private Limited         | Survey No. 268 & 223, Road No 2, Rajendernagar, Rajend…
+  S2 ప్రైమ్ ఇండస్ట్రీస్ ప్రైవేట్ లిమిటెడ్     | #68 & 223, RANAGAREDDY, K.V.RANGAREDDY, Telangana
+  ------------------------------------------------------------
+  S1 Shiv Food Private Limited                | Karnataka, 4Th Floor, Aslam Arcade, #126 M M Road, Fra…
+  S2 ಶಿವ್ ಫುಡ್ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್              | UNIT NO.6/6, 4TH FLOOR, ASLAM ARCADE, #126 M M ROAD, F…
+  ------------------------------------------------------------
+  S1 Red Agro Private Limited                 | 2/1A, Sarat Bose Road, Lansdowne Towers, 4Th Flr, Kolk…
+  S2 রেড অ্যাগ্রো প্রাইভেট লিমিটেড            | 2/1A, CALCUTTA, HOWRAH, পশ্চিমবঙ্গ
+  ------------------------------------------------------------

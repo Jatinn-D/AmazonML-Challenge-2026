@@ -1,0 +1,131 @@
+==========================================================================================
+0. SETUP    [0s elapsed | RAM in use 0.1 GB]
+==========================================================================================
+polars 1.35.2 | fast top-k library (sparse_dot_topn): yes | CPUs: 4
+MODE: train | settings: {'HIDE_FRAC': 0.18, 'VAL_FRAC': 0.1, 'LOCK_FRAC': 0.1, 'K_JOINT': 50, 'K_ADDR': 20, 'K_NAME_EMPTY': 200, 'JOINT_W': 0.5, 'LEGAL_W': 0.15, 'MAX_DF_NAME': 0.02, 'MAX_DF_ADDR': 0.02, 'NAME_MAXLEN': 48, 'ABLATION_QUERIES': 30000, 'BLOCK': 1000000}
+
+==========================================================================================
+1. LOADING DATA AND BUILDING THE HONEST SPLIT    [0s elapsed | RAM in use 0.1 GB]
+==========================================================================================
+┌────────┬────────────┐
+│ fold   ┆ businesses │
+╞════════╪════════════╡
+│ hidden ┆ 397758     │
+│ lock   ┆ 180312     │
+│ train  ┆ 1448150    │
+│ val    ┆ 180601     │
+└────────┴────────────┘
+
+S2/S3 records per S1 business:  all businesses = 4.68   after hiding = 5.70   (the real test set has 5.5-5.8)
+Share of S2/S3 records that now belong to nobody: 39.3%  (was 26% before hiding)
+
+==========================================================================================
+2. LEARNING THE INDIAN-WORD DICTIONARY (from train-fold pairs only)    [31s elapsed | RAM in use 6.1 GB]
+==========================================================================================
+Indian-script name copies in train fold: 361,962   aligned word pairs: 1,263,639
+dictionary size: 1,312 words
+examples: लिमिटेड=limited, प्राइवेट=private, प्रा=pvt, लि=ltd, லிமிடெட்=limited, લિમિટેડ=limited, লিমিটেড=limited, లిమిటెడ్=limited, பிரைவேட்=private, ಲಿಮಿಟೆಡ್=limited, પ્રાઇવેટ=private, প্রাইভেট=private, ప్రైవేట్=private, ಪ್ರೈವೇಟ್=private, ലിമിറ്റഡ്=limited, एलएलपी=llp, പ്രൈവറ്റ്=private, इंटरनेशनल=international, टेक=tech, ग्लोबल=global, कंसल्टिंग=consulting, मैनेजमेंट=management, आईटी=it, इंडस्ट्रीज=industries, इंफ्रास्ट्रक्चर=infrastructure, इंफ्रा=infra, वेंचर्स=ventures, ट्रेडिंग=trading, एनर्जी=energy, प्रोड्यूसर=producer
+
+==========================================================================================
+2b. LEARNING THE GENERATOR'S FILLER WORDS (from train-fold pairs only)    [41s elapsed | RAM in use 6.7 GB]
+==========================================================================================
+Candidate filler words (typos like 'lnc'/'heaith' are NOT fillers: they never appear in real S1 names,
+so we keep only words that also appear in at least 100 real S1 names):
+┌────────────┬─────────┬───────┬─────────────┬─────────────┐
+│ tok        ┆ present ┆ added ┆ added_share ┆ in_S1_names │
+╞════════════╪═════════╪═══════╪═════════════╪═════════════╡
+│ center     ┆ 68873   ┆ 49824 ┆ 0.723       ┆ 22903       │
+│ services   ┆ 52332   ┆ 36174 ┆ 0.691       ┆ 20481       │
+│ service    ┆ 20372   ┆ 17532 ┆ 0.861       ┆ 3284        │
+│ lnc        ┆ 1193    ┆ 1188  ┆ 0.996       ┆ 11          │
+│ lndia      ┆ 681     ┆ 681   ┆ 1.0         ┆ 0           │
+│ district   ┆ 449     ┆ 420   ┆ 0.935       ┆ 38          │
+│ authority  ┆ 407     ┆ 405   ┆ 0.995       ┆ 1           │
+│ sys        ┆ 333     ┆ 316   ┆ 0.949       ┆ 17          │
+│ heaith     ┆ 194     ┆ 194   ┆ 1.0         ┆ 0           │
+│ lndustries ┆ 174     ┆ 174   ┆ 1.0         ┆ 0           │
+│ ciinic     ┆ 172     ┆ 172   ┆ 1.0         ┆ 0           │
+│ dentai     ┆ 171     ┆ 171   ┆ 1.0         ┆ 0           │
+│ famiiy     ┆ 155     ┆ 155   ┆ 1.0         ┆ 0           │
+└────────────┴─────────┴───────┴─────────────┴─────────────┘
+copies examined: 1,500,000   filler words found: 3  (each added to >= 150 copies, >=60% of the time)
+┌──────────┬─────────┬───────┬─────────────┬─────────────┐
+│ tok      ┆ present ┆ added ┆ added_share ┆ in_S1_names │
+╞══════════╪═════════╪═══════╪═════════════╪═════════════╡
+│ center   ┆ 68873   ┆ 49824 ┆ 0.723       ┆ 22903       │
+│ services ┆ 52332   ┆ 36174 ┆ 0.691       ┆ 20481       │
+│ service  ┆ 20372   ┆ 17532 ┆ 0.861       ┆ 3284        │
+└──────────┴─────────┴───────┴─────────────┴─────────────┘
+
+==========================================================================================
+3. CHOOSING THE NAME-SEARCH VARIANT: V4 vs V5    [54s elapsed | RAM in use 7.6 GB]
+==========================================================================================
+┌─────────┬─────────┬───────────────┬────────┬────────┬────────┐
+│ country ┆ variant ┆ secs_per_100k ┆ @1     ┆ @10    ┆ @50    │
+╞═════════╪═════════╪═══════════════╪════════╪════════╪════════╡
+│ India   ┆ V4      ┆ 141.6         ┆ 96.37  ┆ 98.167 ┆ 99.26  │
+│ India   ┆ V5      ┆ 139.0         ┆ 96.407 ┆ 98.223 ┆ 99.333 │
+│ US      ┆ V4      ┆ 126.3         ┆ 97.593 ┆ 99.057 ┆ 99.567 │
+│ US      ┆ V5      ┆ 124.1         ┆ 97.633 ┆ 99.09  ┆ 99.56  │
+└─────────┴─────────┴───────────────┴────────┴────────┴────────┘
+┌─────────┬──────────┬────────┐
+│ variant ┆ recall50 ┆ secs   │
+╞═════════╪══════════╪════════╡
+│ V4      ┆ 99.4135  ┆ 133.95 │
+│ V5      ┆ 99.4465  ┆ 131.55 │
+└─────────┴──────────┴────────┘
+CHOSEN: V5 -> {'fold_il': False, 'fillers': False, 'legal': True, 'n': 4}
+
+==========================================================================================
+4. CANDIDATE STORE FOR THE TRAIN SET    [292s elapsed | RAM in use 13.7 GB]
+==========================================================================================
+index: 1,809,063 businesses saved   |   slips to search: 10,320,219   |   variant V5
+┌─────────┬─────────┬────────────┐
+│ country ┆ slips   ┆ businesses │
+╞═════════╪═════════╪════════════╡
+│ India   ┆ 4133346 ┆ 724492     │
+│ US      ┆ 6186873 ┆ 1084571    │
+└─────────┴─────────┴────────────┘
+India: 724,492 businesses indexed in 11s  (RAM 12.3 GB); 4,133,346 slips
+   block 0: 1,000,000 slips, 75,037,310 candidates, 1,787s | total 1,000,000/10,320,219 | elapsed 30 min, about 279 min left | RAM 11.5 GB
+   block 1: 1,000,000 slips, 75,079,439 candidates, 1,918s | total 2,000,000/10,320,219 | elapsed 62 min, about 258 min left | RAM 13.5 GB
+   block 2: 1,000,000 slips, 75,471,043 candidates, 2,029s | total 3,000,000/10,320,219 | elapsed 96 min, about 234 min left | RAM 11.8 GB
+   block 3: 1,000,000 slips, 75,437,341 candidates, 2,069s | total 4,000,000/10,320,219 | elapsed 130 min, about 206 min left | RAM 13.9 GB
+   block 4: 133,346 slips, 10,074,550 candidates, 280s | total 4,133,346/10,320,219 | elapsed 135 min, about 202 min left | RAM 10.7 GB
+US: 1,084,571 businesses indexed in 23s  (RAM 12.0 GB); 6,186,873 slips
+   block 0: 1,000,000 slips, 76,541,846 candidates, 1,823s | total 5,133,346/10,320,219 | elapsed 166 min, about 168 min left | RAM 13.6 GB
+   block 1: 1,000,000 slips, 76,588,759 candidates, 1,896s | total 6,133,346/10,320,219 | elapsed 197 min, about 135 min left | RAM 12.9 GB
+   block 2: 1,000,000 slips, 76,625,214 candidates, 1,951s | total 7,133,346/10,320,219 | elapsed 230 min, about 103 min left | RAM 13.0 GB
+   block 3: 1,000,000 slips, 76,286,077 candidates, 2,044s | total 8,133,346/10,320,219 | elapsed 264 min, about 71 min left | RAM 13.8 GB
+   block 4: 1,000,000 slips, 76,267,574 candidates, 2,028s | total 9,133,346/10,320,219 | elapsed 298 min, about 39 min left | RAM 13.2 GB
+   block 5: 1,000,000 slips, 76,315,029 candidates, 2,016s | total 10,133,346/10,320,219 | elapsed 331 min, about 6 min left | RAM 13.3 GB
+   block 6: 186,873 slips, 14,256,547 candidates, 354s | total 10,320,219/10,320,219 | elapsed 337 min, about 0 min left | RAM 11.0 GB
+
+==========================================================================================
+5. SUMMARY    [20,538s elapsed | RAM in use 10.2 GB]
+==========================================================================================
+Share of slips whose true owner is in the stored shortlist (should match notebook 03c, about 99.67%):
+┌────────────┬─────────┬───────────┐
+│ owner_fold ┆ slips   ┆ found_pct │
+╞════════════╪═════════╪═══════════╡
+│ lock       ┆ 624008  ┆ 99.69     │
+│ train      ┆ 5012193 ┆ 99.69     │
+│ val        ┆ 626503  ┆ 99.68     │
+└────────────┴─────────┴───────────┘
+Best possible F0.5 with this shortlist (perfect model), per fold and country:
+┌───────┬─────────┬────────────┬────────────────────┐
+│ fold  ┆ country ┆ businesses ┆ perfect_model_F0_5 │
+╞═══════╪═════════╪════════════╪════════════════════╡
+│ lock  ┆ India   ┆ 71814      ┆ 0.99852            │
+│ lock  ┆ US      ┆ 108498     ┆ 0.99942            │
+│ train ┆ India   ┆ 580325     ┆ 0.99851            │
+│ train ┆ US      ┆ 867825     ┆ 0.99943            │
+│ val   ┆ India   ┆ 72353      ┆ 0.99843            │
+│ val   ┆ US      ┆ 108248     ┆ 0.99943            │
+└───────┴─────────┴────────────┴────────────────────┘
+saved parquet files: 6.59 GB in /kaggle/working
+
+==========================================================================================
+DONE    [20,541s elapsed | RAM in use 10.3 GB]
+==========================================================================================
+Total time: 342.4 minutes

@@ -1,0 +1,434 @@
+
+==========================================================================================
+0. SETUP    [0s elapsed | RAM in use 0.1 GB]
+==========================================================================================
+polars 1.35.2 | fast top-k library (sparse_dot_topn): yes | CPUs: 4
+settings: {'HIDE_FRAC': 0.18, 'VAL_FRAC': 0.1, 'LOCK_FRAC': 0.1, 'K_JOINT': 50, 'K_ADDR': 20, 'K_NAME_EMPTY': 200, 'JOINT_W': 0.5, 'LEGAL_W': 0.15, 'MAX_DF_NAME': 0.02, 'MAX_DF_ADDR': 0.02, 'NAME_MAXLEN': 48, 'ABLATION_QUERIES': 30000}
+
+==========================================================================================
+1. LOADING DATA AND BUILDING THE HONEST SPLIT    [0s elapsed | RAM in use 0.1 GB]
+==========================================================================================
+
+==========================================================================================
+1b. DO ID NUMBERS OR FILE ORDER SECRETLY REVEAL THE OWNER?    [26s elapsed | RAM in use 6.4 GB]
+==========================================================================================
+┌────────┬────────────┬──────────────────────────────┬────────────────────────────────┐
+│ source ┆ ordered_by ┆ neighbours_with_same_owner_% ┆ rank_correlation_with_owner_ID │
+╞════════╪════════════╪══════════════════════════════╪════════════════════════════════╡
+│ S2     ┆ ID number  ┆ 0.0                          ┆ 0.0001                         │
+│ S2     ┆ file row   ┆ 0.0                          ┆ 0.0001                         │
+│ S3     ┆ ID number  ┆ 0.0                          ┆ 0.0002                         │
+│ S3     ┆ file row   ┆ 0.0                          ┆ 0.0007                         │
+└────────┴────────────┴──────────────────────────────┴────────────────────────────────┘
+If records were shuffled randomly, 'neighbours with same owner' would be about 0.00005% and the correlation about 0.
+┌────────┬────────────┐
+│ fold   ┆ businesses │
+╞════════╪════════════╡
+│ hidden ┆ 397758     │
+│ lock   ┆ 180312     │
+│ train  ┆ 1448150    │
+│ val    ┆ 180601     │
+└────────┴────────────┘
+
+S2/S3 records per S1 business:  all businesses = 4.68   after hiding = 5.70   (the real test set has 5.5-5.8)
+Share of S2/S3 records that now belong to nobody: 39.3%  (was 26% before hiding)
+
+==========================================================================================
+2. LEARNING THE INDIAN-WORD DICTIONARY (from train-fold pairs only)    [32s elapsed | RAM in use 6.5 GB]
+==========================================================================================
+Indian-script name copies in train fold: 361,962   aligned word pairs: 1,263,639
+dictionary size: 1,312 words
+examples: लिमिटेड=limited, प्राइवेट=private, लि=ltd, प्रा=pvt, லிமிடெட்=limited, લિમિટેડ=limited, লিমিটেড=limited, లిమిటెడ్=limited, பிரைவேட்=private, ಲಿಮಿಟೆಡ್=limited, પ્રાઇવેટ=private, প্রাইভেট=private, ప్రైవేట్=private, ಪ್ರೈವೇಟ್=private, ലിമിറ്റഡ്=limited, एलएलपी=llp, പ്രൈവറ്റ്=private, इंटरनेशनल=international, टेक=tech, ग्लोबल=global, कंसल्टिंग=consulting, मैनेजमेंट=management, आईटी=it, इंडस्ट्रीज=industries, इंफ्रास्ट्रक्चर=infrastructure, इंफ्रा=infra, वेंचर्स=ventures, ट्रेडिंग=trading, प्रोड्यूसर=producer, एक्सपोर्ट्स=exports
+
+==========================================================================================
+2b. LEARNING THE GENERATOR'S FILLER WORDS (from train-fold pairs only)    [43s elapsed | RAM in use 7.0 GB]
+==========================================================================================
+Candidate filler words (typos like 'lnc'/'heaith' are NOT fillers: they never appear in real S1 names,
+so we keep only words that also appear in at least 100 real S1 names):
+┌────────────┬─────────┬───────┬─────────────┬─────────────┐
+│ tok        ┆ present ┆ added ┆ added_share ┆ in_S1_names │
+╞════════════╪═════════╪═══════╪═════════════╪═════════════╡
+│ center     ┆ 68873   ┆ 49824 ┆ 0.723       ┆ 22903       │
+│ services   ┆ 52332   ┆ 36174 ┆ 0.691       ┆ 20481       │
+│ service    ┆ 20372   ┆ 17532 ┆ 0.861       ┆ 3284        │
+│ known      ┆ 1633    ┆ 1632  ┆ 0.999       ┆ 2           │
+│ lnc        ┆ 1193    ┆ 1188  ┆ 0.996       ┆ 11          │
+│ sys        ┆ 805     ┆ 788   ┆ 0.979       ┆ 17          │
+│ lndia      ┆ 681     ┆ 681   ┆ 1.0         ┆ 0           │
+│ district   ┆ 449     ┆ 420   ┆ 0.935       ┆ 38          │
+│ authority  ┆ 407     ┆ 405   ┆ 0.995       ┆ 1           │
+│ heaith     ┆ 194     ┆ 194   ┆ 1.0         ┆ 0           │
+│ lndustries ┆ 174     ┆ 174   ┆ 1.0         ┆ 0           │
+│ ciinic     ┆ 172     ┆ 172   ┆ 1.0         ┆ 0           │
+│ dentai     ┆ 171     ┆ 171   ┆ 1.0         ┆ 0           │
+│ famiiy     ┆ 155     ┆ 155   ┆ 1.0         ┆ 0           │
+└────────────┴─────────┴───────┴─────────────┴─────────────┘
+copies examined: 1,500,000   filler words found: 3  (each added to >= 150 copies, >=60% of the time)
+┌──────────┬─────────┬───────┬─────────────┬─────────────┐
+│ tok      ┆ present ┆ added ┆ added_share ┆ in_S1_names │
+╞══════════╪═════════╪═══════╪═════════════╪═════════════╡
+│ center   ┆ 68873   ┆ 49824 ┆ 0.723       ┆ 22903       │
+│ services ┆ 52332   ┆ 36174 ┆ 0.691       ┆ 20481       │
+│ service  ┆ 20372   ┆ 17532 ┆ 0.861       ┆ 3284        │
+└──────────┴─────────┴───────┴─────────────┴─────────────┘
+
+Examples of names with 'formerly / fka / nee / known as / doing business as', next to the real S1 name:
+  S1 ETE Import Limited                       | slip Deltasyn doing business as ETE Import Limited
+  S1 Primary Care National Center Corp        | slip Miramiracira Formerly Primary Care National Center Corp
+  S1 Madelena Franklin, D.D.S.                | slip Jaxxylo formerly known as Madelena Franklin, D.D.S.
+  S1 Ramirez Opportunity PLLC                 | slip Tavoumbracira fka Ramirez Opportunity PLLC
+  S1 Hunger Association                       | slip Novicalonovi f/k/a Hunger Association
+  S1 Autism Assistance Trust                  | slip Lyrazeta fka Autism Assistance Trust
+  S1 Cardiology Partners Inc                  | slip Cirasyn fka Cardiology Partners Inc
+  S1 Family Optimal Group P.C.                | slip Evolum Co doing business as Family Optimal Group P.C.
+  S1 Reliable Transit Products Inc            | slip Umbranovi One formerly Reliable Transit Products Inc
+  S1 Weymouth Coastal Office, LLC             | slip Zephevo F/K/A Weymouth Coastal Office, LLC
+  S1 Richardson Beacon Bain Group             | slip Arcectoyuma formerly known as Richardson Beacon Bain Group
+  S1 Dental Center LLC                        | slip Ariavio F/K/A Dental Center LLC
+
+==========================================================================================
+3. CLEANING    [55s elapsed | RAM in use 8.0 GB]
+==========================================================================================
+index (S1 businesses, hidden removed): 1,809,063    queries (validation S2/S3 copies): 626,503
+
+Before -> after cleaning (random validation copies, incl. Indian-script ones):
+  ઇન્ટરનેશનલ જય કન્સલ્ટન્ટ્સ પ્રાઇવેટ લિમિટ… -> international jay consultants private l… [skeleton: internationaljayconsultants]
+  11, Shivalik Bunglows Opp. Anandnagar, 10… -> 11 shivalik bunglows opp anandnagar 100 ring rd satellite ahmedabad j…
+  ----------------------------------------------------------------------
+  बेस्ट इंफ्रा प्राइवेट लिमिटेड              -> best infra private limited               [skeleton: bestinfra]
+  1717, Sohanganj, New Delhi, Central Delhi… -> 1717 sohanganj new delhi central delhi dilli
+  ----------------------------------------------------------------------
+  एस हॉस्पिटैलिटी प्राइवेट लिमिटेड           -> ace hospitality private limited          [skeleton: acehospitality]
+  Madhya Pradesh, BHOPAL, HUZUR, PALLAVI NA… -> madhya pradesh bhopal huzur pallavi ngr bawadiakalan rd 181
+  ----------------------------------------------------------------------
+  ಗ್ರೀನ್ ಪ್ರೊಡಕ್ಟ್ಸ್ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್       -> green products private limited           [skeleton: greenproducts]
+  Orchid Block E, Sarjapura Outer Ring Road… -> orchid block e sarjapura outer ring rd bangalore karnatak
+  ----------------------------------------------------------------------
+  বিজয় অ্যাগ্রো                             -> vijay agro                               [skeleton: vijayagro]
+  1/D RAM NARAYAN MOTILAL LANE, CALCUTTA, W… -> 1 d ram narayan motilal ln calcutta w bengal
+  ----------------------------------------------------------------------
+  ಅರ್ಬನ್ ಐಟಿ ಪ್ರೈವೇಟ್ ಲಿಮಿಟೆಡ್               -> urban it private limited                 [skeleton: urbanit]
+  SH NO.G8, BANGALORE, Karnataka             -> sh no g8 bangalore karnataka
+  ----------------------------------------------------------------------
+  प्राइम डेवलपर्स प्रा. लि.                  -> prime developers pvt ltd                 [skeleton: primedevelopers]
+  Plot No C 5/1, Tasawade Midc, Varade, Tal… -> plot no c 5 1 tasawade midc varade tal karad satara karad mh
+  ----------------------------------------------------------------------
+  લોટસ સોલ્યુશન્સ પ્રાઇવેટ લિમિટેડ           -> lotus solutions private limited          [skeleton: lotussolutions]
+  3-05, VADODARA, Gujarat                    -> 3 5 vadodara gujarat
+  ----------------------------------------------------------------------
+  Capital Management Llc                     -> capital management llc                   [skeleton: capitalmanagement]
+  Kentucky, Mount Washington, 174 Lincoln Dr -> kentucky mount washington 174 lincoln dr
+  ----------------------------------------------------------------------
+  Behavioral Health Partners óf New York     -> behavioral health partners of new york   [skeleton: behavioralhealthpartnersnewyo…]
+  206 Washington St, null, New York          -> 206 washington st new york
+  ----------------------------------------------------------------------
+  Electronic  Investment Uohdoin LLC         -> electronic investment uohdoin llc        [skeleton: electronicinvestmentuohdoin]
+  009318 95th Way, Floor 1, Scottsdale Hopi… -> 9318 95th way flr 1 scottsdale hopi arizona
+  ----------------------------------------------------------------------
+  DOUM (INC.)                                -> doum inc                                 [skeleton: doum]
+  HIGHWAY 53, ARKADELPHIA, AR                -> hwy 53 arkadelphia ar
+  ----------------------------------------------------------------------
+  Sheats Agmricn Hovnanian, LLC              -> sheats agmricn hovnanian llc             [skeleton: sheatsagmricnhovnanian]
+  01422 Blaine Ave, Wisconsin, City Of Jane… -> 1422 blaine ave wisconsin city of janesville
+  ----------------------------------------------------------------------
+  holleyspecial.com                          -> holleyspecial                            [skeleton: holleyspecial]
+  University Park, 3425 Shenandoah Avenue, … -> university park 3425 shenandoah ave texas
+  ----------------------------------------------------------------------
+  Sava Inc. Center                           -> sava inc center                          [skeleton: savacenter]
+  WI, VILLAGE OF LAKE HALLIE, 2436 126TH ST  -> wi village of lake hallie 2436 126th st
+  ----------------------------------------------------------------------
+  uptowndeli.com                             -> uptowndeli                               [skeleton: uptowndeli]
+  14615-D 13rd Street, Vancouver, Washington -> 14615 d 13rd st vancouver washington
+  ----------------------------------------------------------------------
+  Innovative  Empire Brown LLC               -> innovative empire brown llc              [skeleton: innovativeempirebrown]
+  10394 Mbffett Rd, Semmes, Alabama          -> 10394 mbffett rd semmes alabama
+  ----------------------------------------------------------------------
+  Professional  Telecom                      -> professional telecom                     [skeleton: professionaltelecom]
+  191 Spumonte Ct, Los Banos, California     -> 191 spumonte ct los banos california
+  ----------------------------------------------------------------------
+  Moreno's  Associates Associates            -> moreno s associates associates           [skeleton: morenoassociatesassociates]
+  10777 Dale Rd, DAE, Indiana                -> 10777 dale rd dae indiana
+  ----------------------------------------------------------------------
+  Ferrari Lion Llc                           -> ferrari lion llc                         [skeleton: ferrarilion]
+  45 Pinyon Circle, Pinehurst, North Caroli… -> 45 pinyon cir pinehurst carolina
+  ----------------------------------------------------------------------
+
+True validation pairs after cleaning (compare with the diagnostics: skeleton equal was ~50%):
+┌─────────┬──────────┬────────┬────────────────┬────────────────────────┐
+│ country ┆ nonlatin ┆ pairs  ┆ skeleton_equal ┆ all_S1_numbers_in_copy │
+╞═════════╪══════════╪════════╪════════════════╪════════════════════════╡
+│ India   ┆ false    ┆ 206153 ┆ 66.75          ┆ 88.34                  │
+│ India   ┆ true     ┆ 45424  ┆ 92.31          ┆ 83.28                  │
+│ US      ┆ false    ┆ 374926 ┆ 60.98          ┆ 75.08                  │
+└─────────┴──────────┴────────┴────────────────┴────────────────────────┘
+
+==========================================================================================
+4a. ONE CHANGE AT A TIME: comparing name-search variants on a sample of slips    [109s elapsed | RAM in use 10.9 GB]
+==========================================================================================
+   India V0: done in 32s
+   India V1: done in 33s
+   India V2: done in 32s
+   India V3: done in 69s
+   India V4: done in 58s
+   US V0: done in 75s
+   US V1: done in 77s
+   US V2: done in 71s
+   US V3: done in 88s
+   US V4: done in 55s
+┌─────────┬─────────┬─────────────┬───────────────┬────────┬────────┬────────┬────────────┬──────────────────┐
+│ country ┆ variant ┆ name_pieces ┆ secs_per_100k ┆ @1     ┆ @10    ┆ @50    ┆ no_addr@50 ┆ indian_script@50 │
+╞═════════╪═════════╪═════════════╪═══════════════╪════════╪════════╪════════╪════════════╪══════════════════╡
+│ India   ┆ V0      ┆ 19339       ┆ 88.8          ┆ 96.04  ┆ 97.927 ┆ 99.1   ┆ 92.23      ┆ 99.23            │
+│ India   ┆ V1      ┆ 17408       ┆ 91.8          ┆ 96.037 ┆ 97.907 ┆ 99.043 ┆ 91.55      ┆ 99.12            │
+│ India   ┆ V2      ┆ 17534       ┆ 89.1          ┆ 95.873 ┆ 97.85  ┆ 98.977 ┆ 91.72      ┆ 99.12            │
+│ India   ┆ V3      ┆ 17534       ┆ 210.5         ┆ 96.43  ┆ 98.167 ┆ 99.29  ┆ 93.58      ┆ 99.43            │
+│ India   ┆ V4      ┆ 125150      ┆ 172.9         ┆ 96.373 ┆ 98.17  ┆ 99.26  ┆ 94.17      ┆ 99.52            │
+│ US      ┆ V0      ┆ 26176       ┆ 214.5         ┆ 97.287 ┆ 98.907 ┆ 99.51  ┆ 91.25      ┆ null             │
+│ US      ┆ V1      ┆ 24105       ┆ 214.3         ┆ 97.29  ┆ 98.867 ┆ 99.477 ┆ 90.76      ┆ null             │
+│ US      ┆ V2      ┆ 24169       ┆ 200.4         ┆ 97.28  ┆ 98.877 ┆ 99.477 ┆ 91.11      ┆ null             │
+│ US      ┆ V3      ┆ 24169       ┆ 257.9         ┆ 97.61  ┆ 99.027 ┆ 99.573 ┆ 92.72      ┆ null             │
+│ US      ┆ V4      ┆ 162066      ┆ 144.0         ┆ 97.59  ┆ 99.057 ┆ 99.567 ┆ 92.58      ┆ null             │
+└─────────┴─────────┴─────────────┴───────────────┴────────┴────────┴────────┴────────────┴──────────────────┘
+
+Average over countries:
+┌─────────┬──────────┬────────┐
+│ variant ┆ recall50 ┆ secs   │
+╞═════════╪══════════╪════════╡
+│ V0      ┆ 99.305   ┆ 151.65 │
+│ V1      ┆ 99.26    ┆ 153.05 │
+│ V2      ┆ 99.227   ┆ 144.75 │
+│ V3      ┆ 99.4315  ┆ 234.2  │
+│ V4      ┆ 99.4135  ┆ 158.45 │
+└─────────┴──────────┴────────┘
+CHOSEN for the full run: V4  ->  {'fold_il': True, 'fillers': True, 'legal': True, 'n': 4}
+
+==========================================================================================
+4. SEARCH (slip -> most similar S1 businesses), per country    [708s elapsed | RAM in use 12.6 GB]
+==========================================================================================
+India: index 724,492 businesses, 251,577 slips, name pieces 125,150, address words+codes 413,906  (built in 12s, RAM 13.2 GB)
+   joint    search: 251,577 slips, top 50, done in 434s   (RAM 10.5 GB)
+   address  search: 241,874 slips, top 20, done in 50s   (RAM 10.5 GB)
+   name     search: 9,703 slips, top 200, done in 16s   (RAM 10.5 GB)
+US: index 1,084,571 businesses, 374,926 slips, name pieces 162,066, address words+codes 141,023  (built in 20s, RAM 13.4 GB)
+   joint    search: 374,926 slips, top 50, done in 539s   (RAM 10.4 GB)
+   address  search: 357,212 slips, top 20, done in 60s   (RAM 10.6 GB)
+   name     search: 17,714 slips, top 200, done in 24s   (RAM 10.8 GB)
+candidate rows stored: 48,745,451
+
+==========================================================================================
+5. RECALL: how often the TRUE owner is in the shortlist    [1,863s elapsed | RAM in use 10.8 GB]
+==========================================================================================
+Joint search recall (%) by group, at shortlist size K:
+┌─────────┬──────────┬────────────┬────────┬───────┬───────┬───────┬───────┬───────┐
+│ country ┆ nonlatin ┆ addr_empty ┆ slips  ┆ @1    ┆ @5    ┆ @10   ┆ @20   ┆ @50   │
+╞═════════╪══════════╪════════════╪════════╪═══════╪═══════╪═══════╪═══════╪═══════╡
+│ India   ┆ false    ┆ false      ┆ 196522 ┆ 97.88 ┆ 98.87 ┆ 99.07 ┆ 99.23 ┆ 99.5  │
+│ India   ┆ false    ┆ true       ┆ 9631   ┆ 61.23 ┆ 77.5  ┆ 81.48 ┆ 86.73 ┆ 95.06 │
+│ India   ┆ true     ┆ false      ┆ 45352  ┆ 96.81 ┆ 97.85 ┆ 98.15 ┆ 98.64 ┆ 99.55 │
+│ India   ┆ true     ┆ true       ┆ 72     ┆ 16.67 ┆ 29.17 ┆ 43.06 ┆ 62.5  ┆ 97.22 │
+│ US      ┆ false    ┆ false      ┆ 357212 ┆ 99.42 ┆ 99.8  ┆ 99.87 ┆ 99.9  ┆ 99.93 │
+│ US      ┆ false    ┆ true       ┆ 17714  ┆ 61.48 ┆ 79.62 ┆ 83.78 ┆ 87.52 ┆ 92.8  │
+└─────────┴──────────┴────────────┴────────┴───────┴───────┴───────┴───────┴───────┘
+
+Slips with an address — address-only search recall (%):
+┌─────────┬────────┬───────┬───────┬───────┬───────┐
+│ country ┆ slips  ┆ @1    ┆ @5    ┆ @10   ┆ @20   │
+╞═════════╪════════╪═══════╪═══════╪═══════╪═══════╡
+│ India   ┆ 241874 ┆ 80.74 ┆ 88.68 ┆ 90.24 ┆ 91.46 │
+│ US      ┆ 357212 ┆ 83.57 ┆ 94.84 ┆ 96.63 ┆ 97.46 │
+└─────────┴────────┴───────┴───────┴───────┴───────┘
+
+Slips with NO address — name-only search recall (%), and joint for comparison:
+┌─────────┬───────┬─────────┬─────────┬──────────┬──────────┬──────────┐
+│ country ┆ slips ┆ name@10 ┆ name@50 ┆ name@100 ┆ name@200 ┆ joint@50 │
+╞═════════╪═══════╪═════════╪═════════╪══════════╪══════════╪══════════╡
+│ India   ┆ 9703  ┆ 81.56   ┆ 95.02   ┆ 96.57    ┆ 97.25    ┆ 95.07    │
+│ US      ┆ 17714 ┆ 83.78   ┆ 92.86   ┆ 95.37    ┆ 97.09    ┆ 92.8     │
+└─────────┴───────┴─────────┴─────────┴──────────┴──────────┴──────────┘
+
+No-address slips: how many businesses tie EXACTLY with the true owner on the name?
+┌─────────┬─────────────────┬───────┐
+│ country ┆ tied_businesses ┆ slips │
+╞═════════╪═════════════════╪═══════╡
+│ India   ┆ 1               ┆ 5815  │
+│ India   ┆ 2               ┆ 921   │
+│ India   ┆ 3               ┆ 399   │
+│ India   ┆ 4               ┆ 245   │
+│ India   ┆ 5               ┆ 165   │
+│ India   ┆ 6               ┆ 88    │
+│ India   ┆ 7               ┆ 58    │
+│ India   ┆ 8               ┆ 39    │
+│ India   ┆ 9               ┆ 40    │
+│ India   ┆ 10+             ┆ 1666  │
+│ US      ┆ 1               ┆ 10659 │
+│ US      ┆ 2               ┆ 1814  │
+│ US      ┆ 3               ┆ 1023  │
+│ US      ┆ 4               ┆ 555   │
+│ US      ┆ 5               ┆ 320   │
+│ US      ┆ 6               ┆ 210   │
+│ US      ┆ 7               ┆ 135   │
+│ US      ┆ 8               ┆ 105   │
+│ US      ┆ 9               ┆ 72    │
+│ US      ┆ 10+             ┆ 2306  │
+└─────────┴─────────────────┴───────┘
+
+Shortlist 50/20/200 — perfect model: 0.99901   |   'realistic' (ambiguous no-address slips left unmatched): 0.99408
+   by country (realistic): India 0.99411, US 0.99406
+   ambiguous slips: 10,161 of 626,503 (1.62%)
+
+Combining the searches. 'perfect_model_F0.5' = best score possible with this shortlist
+(notebook 03 best: 0.99814 | notebook 03b best: 0.99593 | v9: 0.9936 | leader: 0.9981)
+┌─────────┬───────────┬─────────────────┬──────────┬────────────────┬──────────────────┬────────────────────┬────────────┬─────────┐
+│ joint_K ┆ address_K ┆ name_K(no addr) ┆ recall_% ┆ cands_per_slip ┆ cands_per_S1_est ┆ perfect_model_F0.5 ┆ F0.5_India ┆ F0.5_US │
+╞═════════╪═══════════╪═════════════════╪══════════╪════════════════╪══════════════════╪════════════════════╪════════════╪═════════╡
+│ 10      ┆ 0         ┆ 0               ┆ 98.748   ┆ 10.0           ┆ 57.0             ┆ 0.99602            ┆ 0.99409    ┆ 0.99731 │
+│ 20      ┆ 0         ┆ 0               ┆ 99.041   ┆ 20.0           ┆ 114.0            ┆ 0.99697            ┆ 0.99551    ┆ 0.99795 │
+│ 50      ┆ 0         ┆ 0               ┆ 99.489   ┆ 50.0           ┆ 285.0            ┆ 0.99847            ┆ 0.99791    ┆ 0.99884 │
+│ 10      ┆ 10        ┆ 0               ┆ 98.803   ┆ 16.1           ┆ 92.0             ┆ 0.99619            ┆ 0.99444    ┆ 0.99736 │
+│ 20      ┆ 10        ┆ 0               ┆ 99.089   ┆ 25.0           ┆ 142.0            ┆ 0.99712            ┆ 0.99583    ┆ 0.99799 │
+│ 20      ┆ 20        ┆ 0               ┆ 99.098   ┆ 32.8           ┆ 187.0            ┆ 0.99715            ┆ 0.9959     ┆ 0.99799 │
+│ 50      ┆ 20        ┆ 0               ┆ 99.518   ┆ 59.8           ┆ 341.0            ┆ 0.99857            ┆ 0.99811    ┆ 0.99888 │
+│ 50      ┆ 20        ┆ 50              ┆ 99.556   ┆ 60.0           ┆ 342.0            ┆ 0.99868            ┆ 0.99815    ┆ 0.99904 │
+│ 50      ┆ 20        ┆ 100             ┆ 99.621   ┆ 62.0           ┆ 354.0            ┆ 0.99886            ┆ 0.99829    ┆ 0.99925 │
+│ 50      ┆ 20        ┆ 200             ┆ 99.673   ┆ 66.3           ┆ 378.0            ┆ 0.99901            ┆ 0.99839    ┆ 0.99943 │
+└─────────┴───────────┴─────────────────┴──────────┴────────────────┴──────────────────┴────────────────────┴────────────┴─────────┘
+
+==========================================================================================
+6. TRUE OWNERS STILL MISSED (joint 50 + address 20 + name 200)    [1,911s elapsed | RAM in use 20.2 GB]
+==========================================================================================
+missed slips: 2,048 of 626,503 (0.327%)
+┌─────────┬──────────┬────────────┬─────┐
+│ country ┆ nonlatin ┆ addr_empty ┆ n   │
+╞═════════╪══════════╪════════════╪═════╡
+│ India   ┆ false    ┆ false      ┆ 873 │
+│ US      ┆ false    ┆ true       ┆ 515 │
+│ India   ┆ false    ┆ true       ┆ 266 │
+│ US      ┆ false    ┆ false      ┆ 225 │
+│ India   ┆ true     ┆ false      ┆ 168 │
+│ India   ┆ true     ┆ true       ┆ 1   │
+└─────────┴──────────┴────────────┴─────┘
+  S1   Mumbai Chits Private Limited           | Wallace Fortuna, Opus, Flat Number 1903, Shivdas Champsi Ma…
+  slip Mumbai Cse Private Limited             | 
+  cleaned: S1 'mumbaichits' vs slip 'mumbaicse'  | businesses sharing S1 skeleton: 8  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Urology Care Associates of Town Of Ca… | 1114 Bainbridge Street, Town Of Campbell, WI
+  slip -- @urologycare                        | Bainbridge St, La Crosse, Wisconsin
+  cleaned: S1 'urologycareassociatestow…' vs slip 'urologycare'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Starlife & Co                          | Plot No. 7, New Hilltop Society, Bibwewadi, Pune, Maharasht…
+  slip Smt Sstalrife & Co                     | Plot No. 7, Poona, Pune, MH
+  cleaned: S1 'starlife' vs slip 'sstalrife'  | businesses sharing S1 skeleton: 3  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Pratishtha Services Ltd                | D-Block, T2, 4Th Floor, Vandalur Park Residency, Urapakkam,…
+  slip M/s Pservices.Com                      | No. 456 D-block, Kanchipuram, Chengalpattu, தமிழ்நாடு
+  cleaned: S1 'pratishthaservices' vs slip 'pservices'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   De Management Pvt Ltd                  | Plot - 94, 3Rd Floor, Pkt-10, Sector-13, Dwarka, New Delhi,…
+  slip M/s De Magnemnt Pvt Ltd                | 
+  cleaned: S1 'management' vs slip 'magnemnt'  | businesses sharing S1 skeleton: 59  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Mumbai Anddevelopers Pvt Ltd           | Mumbai City, Gorai Chand Ganga Chsl, Plot-2 Near Chand Gang…
+  slip Mumbai  Pvt Ltd Services               | Mumbai, Mumbai City, MH, F/602
+  cleaned: S1 'mumbaianddevelopers' vs slip 'mumbaiservices'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   OI Real                                | Cs No 261 A/2/K E Ward Ghorpade Complex Gala No 2 Tarabai P…
+  slip OI Center                              | 
+  cleaned: S1 'oireal' vs slip 'oicenter'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Bangalore North Investments            | Vruddhi, 6Th Cross, Kodihalli, Leela Palace Road, Karnataka…
+  slip Bangalore North Service                | 
+  cleaned: S1 'bangalorenorthinvestments' vs slip 'bangalorenorthservice'  | businesses sharing S1 skeleton: 2  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   WZ Services Limited                    | 8, Camac Street, Shantiniketan Building Room No. 813, 8Th F…
+  slip wzsérvicescom                          | 8, Kolkata, পশ্চিমবঙ্গ
+  cleaned: S1 'wzservices' vs slip 'wzservicescom'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Laxmi Infra                            | 401, 4Th Floor, Empire Doctor Hub (House), Daskroi, Ahmedab…
+  slip લક્ષ્મી ઇન્ફ્રા                        | 403, Ahmedabad, Daskroi, ગુજરાત
+  cleaned: S1 'laxmiinfra' vs slip 'lakshmiinfra'  | businesses sharing S1 skeleton: 43  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Shree Global Pvt Ltd                   | H. No. 6/1365, L. B. Palace, Office No.33 3Rd Floor, Jadakh…
+  slip shreeglobal.com                        | H.no 6/136, Mahidharpura, Surat, GJ
+  cleaned: S1 'global' vs slip 'shreeglobal'  | businesses sharing S1 skeleton: 80  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Vision Advanced Group                  | 2007 Green Bay Road, Village Of Mount Pleasant, WI
+  slip Vision Group Services                  | Green Bay Rd, Raciine, Wisconsin
+  cleaned: S1 'visionadvancedgroup' vs slip 'visiongroupservices'  | businesses sharing S1 skeleton: 2  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Colonial Institute L.L.C.              | MA, Boston, 24 Hansford Street
+  slip Colonial L.L.C. Center (ID: 2401)      | 
+  cleaned: S1 'colonialinstitute' vs slip 'colonialcenterid2401'  | businesses sharing S1 skeleton: 44  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Good Services Private Limited          | 111, C/O Safal Pegasus, Opp. Kiran Motors, 100Ft Road, Opp.…
+  slip GOOD Services Private Limited Enterpr… | 
+  cleaned: S1 'goodservices' vs slip 'goodservicesenterprises'  | businesses sharing S1 skeleton: 47  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Shree & Brothers Private Limited       | Plot No.37, Room-41, Swarajya Sadan Chsgorai-1, Borivali We…
+  slip Dr Synsynonyx                          | NO 37, BORIVALI WEST, Maharashtra
+  cleaned: S1 'brothers' vs slip 'synsynonyx'  | businesses sharing S1 skeleton: 159  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Ratnagiri Files Private Limited        | Shop No. G-006, Shri Gajanan Chs, Ratnagiri, Maharashtra
+  slip Nylasyn                                | SHOP NO. G-0-06, RATNAGIRI, Maharashtra
+  cleaned: S1 'ratnagirifiles' vs slip 'nylasyn'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Foot & Ankle Metro Partners            | 483 6th Avenue, Troy, NY
+  slip Foot & Ankle                           | SIXTH AVE, TROY, NY
+  cleaned: S1 'footanklemetropartners' vs slip 'footankle'  | businesses sharing S1 skeleton: 7  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Sree Construction Pvt Ltd              | Office No 403, Pushpak Business Hub Commercial S No 130/4 B…
+  slip श्री कंस्ट्रक्शन प्रा. लि.             | PUNE, OFFICE NO 403, Maharashtra
+  cleaned: S1 'sreeconstruction' vs slip 'construction'  | businesses sharing S1 skeleton: 31  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   My Energy Private Limited              | C/O, Mr. Ram Dhan, 304, Karamchari Nagar, Gali No. 6, Barei…
+  slip energymyprivate.com                    | C/o, Bareilly, उत्तर प्रदेश
+  cleaned: S1 'myenergy' vs slip 'energymyprivate'  | businesses sharing S1 skeleton: 48  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Kolkata Holidays Private Limited       | S.M. Ghosh Sarani, 1St Floor, Room No. 105, Kolkata, Kolkat…
+  slip Kolkata Hgliaays Private Limited       | 7, Kolkata, Howrah, WB
+  cleaned: S1 'kolkataholidays' vs slip 'kolkatahgliaays'  | businesses sharing S1 skeleton: 6  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Hitech Shree Business Private Limited  | Maharashtra, Pune, B/402, Kunal Puram, Phugewadi. Kasarwadi…
+  slip Brixnexiri                             | B/40, PUNE, Maharashtra
+  cleaned: S1 'hitechbusiness' vs slip 'brixnexiri'  | businesses sharing S1 skeleton: 38  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Ahmedabad Enterprise Pvt. Ltd.         | Safal Pegasus, Opp. Kiran Motors, 100Ft Road, Opp.Rivera Th…
+  slip Ahmedabad Pvt. Pvt. Ltd. Service (ID:… | 803-A, Ahmedabad, GJ
+  cleaned: S1 'ahmedabadenterprise' vs slip 'ahmedabadserviceid39949'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Flint Cea LLC                          | 16124 264th Place, Covington, WA
+  slip Flint LLC-Center                       | 
+  cleaned: S1 'flintcea' vs slip 'flintcenter'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   M & H Nexus LLC                        | 117-24 143 Street, Jamaica, NY
+  slip M & H                                  | New York, 143 St, Jamaiica CDP
+  cleaned: S1 'hnexus' vs slip 'h'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Anchor Anchor Chiron, L.L.C.           | 8103 Meadow Bend Drive, Indianapolis, IN
+  slip Anchor Anchor                          | 
+  cleaned: S1 'anchoranchorchiron' vs slip 'anchoranchor'  | businesses sharing S1 skeleton: 1  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Nx (india) Pvt Ltd                     | B-9, Dda Market, Vishal Enclave, Opp- Rajouri Garden Police…
+  slip Rizaviovio                             | B-009, New Delhi, DL
+  cleaned: S1 'nxindia' vs slip 'rizaviovio'  | businesses sharing S1 skeleton: 3  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Big International Private Limited      | # 4 & 5, Ground Floor, 16Th Cross, Ullal Main Road, Muneshw…
+  slip Big Prívate Limited Center             | & 5, Bengaluru, ಕರ್ನಾಟಕ
+  cleaned: S1 'biginternational' vs slip 'bigcenter'  | businesses sharing S1 skeleton: 42  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   Kelly's Bay Ice Cream                  | 10014 48th Drive, Glendale, AZ
+  slip Kelly's Bay Cream Íce                  | 0014 48nd Dr, Glendle, Arizona
+  cleaned: S1 'kellybayicecream' vs slip 'kellybaycreamice'  | businesses sharing S1 skeleton: 5  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   United Pediatrics                      | 2350 8th Avenue, Unit A111, Yuma, AZ
+  slip United-Services                        | 
+  cleaned: S1 'unitedpediatrics' vs slip 'unitedservices'  | businesses sharing S1 skeleton: 27  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+  S1   High Systems Pvt Ltd                   | Flat No 502, Telangana, Hyderabad, Plot No 180& 181, Green …
+  slip High Pvt Ltd Services                  | Flat No 502, Hyderabad, TG
+  cleaned: S1 'highsystems' vs slip 'highservices'  | businesses sharing S1 skeleton: 49  | ranks: joint -, address -, name -
+  ----------------------------------------------------------------------
+
+==========================================================================================
+DONE    [1,912s elapsed | RAM in use 20.2 GB]
+==========================================================================================
+Total time: 31.9 minutes
